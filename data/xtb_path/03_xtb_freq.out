@@ -1,0 +1,710 @@
+
+                                 *****************
+                                 * O   R   C   A *
+                                 *****************
+
+                                            #,                                       
+                                            ###                                      
+                                            ####                                     
+                                            #####                                    
+                                            ######                                   
+                                           ########,                                 
+                                     ,,################,,,,,                         
+                               ,,#################################,,                 
+                          ,,##########################################,,             
+                       ,#########################################, ''#####,          
+                    ,#############################################,,   '####,        
+                  ,##################################################,,,,####,       
+                ,###########''''           ''''###############################       
+              ,#####''   ,,,,##########,,,,          '''####'''          '####       
+            ,##' ,,,,###########################,,,                        '##       
+           ' ,,###''''                  '''############,,,                           
+         ,,##''                                '''############,,,,        ,,,,,,###''
+      ,#''                                            '''#######################'''  
+     '                                                          ''''####''''         
+             ,#######,   #######,   ,#######,      ##                                
+            ,#'     '#,  ##    ##  ,#'     '#,    #''#        ,####,    ,#,          
+            ##       ##  ##   ,#'  ##            #'  '#       #'       ,# #          
+            ##       ##  #######   ##           ,######,      #####,      #          
+            '#,     ,#'  ##    ##  '#,     ,#' ,#      #,     #,   #      #          
+             '#######'   ##     ##  '#######'  #'      '#     '####' #    #          
+
+
+
+                #########################################################
+                #                        -***-                          #
+                #          Department of theory and spectroscopy        #
+                #                                                       #
+                #                      Frank Neese                      #
+                #                                                       #
+                #     Directorship, Architecture, Infrastructure        #
+                #                    SHARK, DRIVERS                     #
+                #        Core code/Algorithms in most modules           #
+                #                                                       #
+                #        Max Planck Institute fuer Kohlenforschung      #
+                #                Kaiser Wilhelm Platz 1                 #
+                #                 D-45470 Muelheim/Ruhr                 #
+                #                      Germany                          #
+                #                                                       #
+                #                  All rights reserved                  #
+                #                        -***-                          #
+                #########################################################
+
+
+                         Program Version 6.1.1  -  RELEASE   -
+
+
+ With contributions from (in alphabetic order):
+[Max-Planck-Institut fuer Kohlenforschung]                               
+  Daniel Aravena         : Magnetic Suceptibility                        
+  Michael Atanasov       : Ab Initio Ligand Field Theory (pilot matlab implementation)
+  Alexander A. Auer      : GIAO ZORA, VPT2 properties, NMR spectrum      
+  Ute Becker             : All parallelization in ORCA, NUMFREQ, NUMCALC 
+  Giovanni Bistoni       : ED, misc. LED, open-shell LED, HFLD           
+  Dmytro Bykov           : pre 5.0 version of the SCF Hessian            
+  Marcos Casanova-Páez   : Triplet and SCS-CIS(D). UHF-(DLPNO)-IP/EA/STEOM-CCSD. UHF-CVS-IP/STEOM-CCSD   
+  Vijay G. Chilkuri      : MRCI spin determinant printing, contributions to CSF-ICE 
+  Pauline Colinet        : FMM embedding                                 
+  Dipayan Datta          : RHF DLPNO-CCSD density                        
+  Achintya Kumar Dutta   : EOM-CC, STEOM-CC                              
+  Nicolas Foglia         : Exact transition moments, OPA infrastructure, MCD improvements    
+  Dmitry Ganyushin       : Spin-Orbit,Spin-Spin,Magnetic field MRCI      
+  Miquel Garcia-Rates    : C-PCM and meta-GGA Hessian, CCSD/C-PCM, Gaussian charge scheme 
+  Tiago L. C. Gouveia    : GS-ROHF, GS-ROCIS                             
+  Yang Guo               : DLPNO-NEVPT2, F12-NEVPT2, CIM, IAO-localization        
+  Andreas Hansen         : Spin unrestricted coupled pair/coupled cluster methods 
+  Ingolf Harden          : AUTO-CI MPn and infrastructure                
+  Benjamin Helmich-Paris : MC-RPA, TRAH-(SCF,CASSCF), AVAS, COSX integrals, SCF dyn. polar., MC-PDFT, srDFT 
+  Lee Huntington         : MR-EOM, pCC                                   
+  Robert Izsak           : Overlap fitted RIJCOSX, COSX-SCS-MP3, EOM     
+  Riya Kayal             : Wick's Theorem for AUTO-CI, AUTO-CI UHF-CCSDT 
+  Emily Kempfer          : AUTO-CI RHF CISDT and CCSDT, approximate NEVPT4
+  Christian Kollmar      : KDIIS, OOCD, Brueckner-CCSD(T), CCSD density, CASPT2, CASPT2-K, improved NEVPT2 
+  Axel Koslowski         : Symmetry handling                             
+  Simone Kossmann        : meta-GGA functionals, TD-DFT gradient, OOMP2, (MP2 Hessian; deprecated post 5.0) 
+  Lucas Lang             : DCDCAS, Hyperfine gauge corrections, ICE-SOC+SSC
+  Marvin Lechner         : AUTO-CI (C++ implementation), FIC-MRCC        
+  Spencer Leger          : CASSCF response                               
+  Dagmar Lenk            : GEPOL surface, SMD, ORCA-2-JSON               
+  Dimitrios Liakos       : Extrapolation schemes; Compound Job, Property file
+  Dimitrios Manganas     : Further ROCIS development; embedding schemes. LFT, Crystal Embedding 
+  Dimitrios Pantazis     : SARC Basis sets                               
+  Anastasios Papadopoulos: AUTO-CI, single reference methods and gradients 
+  Taras Petrenko         : pre 6.0 DFT Hessian and TD-DFT gradient,  ECA, NRVS 
+  Petra Pikulova         : Analytic Raman intensities                    
+  Peter Pinski           : DLPNO-MP2, DLPNO-MP2 Gradient                 
+  Shashank Vittal Rao    : ES-AILFT, MagRelax                            
+  Christoph Reimann      : Effective Core Potentials                     
+  Marius Retegan         : Local ZFS, SOC                                
+  Christoph Riplinger    : Optimizer, TS searches, QM/MM, DLPNO-CCSD(T), (RO)-DLPNO pert. Triples 
+  Michael Roemelt        : Original ROCIS implementation, recursive CI coupling coefficients
+  Masaaki Saitow         : Open-shell DLPNO-CCSD energy and density      
+  Barbara Sandhoefer     : DKH picture change effects                    
+  Yorick L. A. Schmerwitz: GMF and freeze-and-release deltaSCF, NEB S-IDPP initial path                    
+  Kantharuban Sivalingam : CASSCF convergence/infrastructure, NEVPT2, NEVPT3, NEVPT4(SD), FIC-MRCI and CEPA variants
+  Bernardo de Souza      : ESD, SOC TD-DFT                               
+  Georgi L. Stoychev     : AutoAux, RI-MP2 NMR, DLPNO-MP2 response, X2C  
+  Van Anh Tran           : RI-MP2 g-tensors                              
+  Willem Van den Heuvel  : Paramagnetic NMR                              
+  Zikuan Wang            : NOTCH, Electric field optimization            
+  Frank Wennmohs         : Technical directorship and infrastructure     
+  Hang Xu                : AUTO-CI-Response properties                   
+                                                                         
+[FACCTs GmbH]                                                            
+  Markus Bursch, Nicolas Foglia, Miquel Garcia-Rates, Ingolf Harden, Hagen Neugebauer, Anastasios Papadopoulos, 
+  Christoph Riplinger, Bernardo de Souza, Georgi L. Stoychev                                                    
+                                                                 
+  APM, various basis sets, CI-OPT, improved COSX, DLPNO-Multilevel,           
+  DOCKER, DRACO, updates on ESD, Fragmentator, GOAT, IRC, LR-CPCM, L-BFGS, MBIS, meta-GGA TD-DFT gradient, ML-optimized integration grids, 
+  MM, NACMEs, nearIR, NEB, NEB-TS, NL-DFT gradient (VV10), 2- and 3-layer-ONIOM, interface openCOSMO-RS, QMMM,   
+  Crystal-QMMM, RESP, rigid body optimization, SF, symmetry and pop. for TD-DFT, various functionals, SOLVATOR                                   
+                                                                         
+[Other institutions]                                                     
+  V. Asgeirsson          : NEB                                           
+  Christoph Bannwarth    : sTDA-DFT, sTD-DFT, PBEh-3c, B97-3c, D3        
+  Giovanni Bistoni       : ETS/NOCV, ADLD/ADEX, COVALED                  
+  Martin Brehm           : Molecular dynamics                            
+  Ronald Cardenas        : ETS/NOCV                                      
+  Martina Colucci        : COVALED                                       
+  Sebastian Ehlert       : rSCAN, r2SCAN, r2SCAN-3c, D4, dhf basis sets  
+  Marvin Friede          : D4 for Fr, Ra, Ac-Lr                          
+  Lars Goerigk           : TD-DFT with DH, B97 family of functionals     
+  Stefan Grimme          : VdW corrections, initial TS optimization, DFT functionals, gCP, sTDA/sTD-DF 
+  Waldemar Hujo          : DFT-NL                                        
+  H. Jonsson             : NEB                                           
+  Holger Kruse           : gCP                                           
+  Marcel Mueller         : wB97X-3c, vDZP basis set                      
+  Hagen Neugebauer       : wr2SCAN, Native XTB                           
+  Gianluca Regni         : ADLD/ADEX                                     
+  Tobias Risthaus        : pre 6.0 range-separated hybrid DFT and stability analysis
+  Lukas Wittmann         : regularized MP2, r2SCAN double-hybrids, wr2SCAN        
+                                                                         
+We gratefully acknowledge several colleagues who have allowed us to      
+interface, adapt or use parts of their codes:                            
+  Ed Valeev, F. Pavosevic, A. Kumar             : LibInt (2-el integral package), F12 methods 
+  Garnet Chan, S. Sharma, J. Yang, R. Olivares  : DMRG                   
+  Ulf Ekstrom                                   : XCFun DFT Library      
+  Mihaly Kallay                                 : mrcc  (arbitrary order and MRCC methods)
+  Frank Weinhold                                : gennbo (NPA and NBO analysis)           
+  Simon Mueller                                 : openCOSMO-RS                            
+  Christopher J. Cramer and Donald G. Truhlar   : smd solvation model                     
+  S Lehtola, MJT Oliveira, MAL Marques          : LibXC Library                           
+  Liviu Ungur et al                             : ANISO software                          
+
+
+ Your calculation uses the libint2 library for the computation of 2-el integrals
+ For citations please refer to: http://libint.valeyev.net
+
+ Your ORCA version has been built with support for libXC version: 7.0.0
+ For citations please refer to: https://libxc.gitlab.io
+
+ This ORCA versions uses:
+   CBLAS   interface :  Fast vector & matrix operations
+   LAPACKE interface :  Fast linear algebra routines
+   Shared memory     :  Shared parallel matrices
+
+
+  ***********************************
+  * Starting time: Sat Dec 12 10:48:56 2026
+  * Host name:     <host>
+  * Process ID:    44084
+  * Working dir.:  <project>\xtb_path
+  ***********************************
+
+
+
+***************************************
+The coordinates will be read from file: saddle.xyz
+***************************************
+
+
+Your calculation utilizes the semiempirical GFN2-xTB method
+Please cite in your paper:
+Bannwarth, C.; Ehlert S.; Grimme, S. J. Chem. Theory Comput. 2019, 15, 1652.
+   
+
+================================================================================
+
+================================================================================
+                                        WARNINGS
+                       Please study these warnings very carefully!
+================================================================================
+
+WARNING: Gradients needed for Numerical Frequencies
+  ===> : Setting RunTyp to EnGrad
+
+WARNING: Found dipole moment calculation with XTB calculation
+  ===> : Switching off dipole moment calculation
+
+Environment variable XTBEXE for xtb has been set!
+
+WARNING: Found frequency calculation in combination with XTB calculation
+  ===> : Need to redirect dipole moment calculation to properties.out
+
+
+================================================================================
+                                       INPUT FILE
+================================================================================
+NAME = 03_xtb_freq.inp
+|  1> ! XTB2 ALPB(Water) NumFreq
+|  2> %xtb Accuracy 0.1 end
+|  3> * xyzfile 0 2 saddle.xyz
+|  4> 
+|  5>                          ****END OF INPUT****
+================================================================================
+
+                     *******************************
+                     * Energy+Gradient Calculation *
+                     *******************************
+
+      -----------------------------------------------------------      
+     |                   =====================                   |     
+     |                           x T B                           |     
+     |                   =====================                   |     
+     |                         S. Grimme                         |     
+     |          Mulliken Center for Theoretical Chemistry        |     
+     |                    University of Bonn                     |     
+      -----------------------------------------------------------      
+
+   * xtb version 6.7.1pre (5071a88) compiled by 'Marcel@Raven' on 2024-07-23
+
+   xtb is free software: you can redistribute it and/or modify it under
+   the terms of the GNU Lesser General Public License as published by
+   the Free Software Foundation, either version 3 of the License, or
+   (at your option) any later version.
+   
+   xtb is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+   GNU Lesser General Public License for more details.
+   
+   Cite this work as:
+   * C. Bannwarth, E. Caldeweyher, S. Ehlert, A. Hansen, P. Pracht,
+     J. Seibert, S. Spicher, S. Grimme, WIREs Comput. Mol. Sci., 2020, 11,
+     e01493. DOI: 10.1002/wcms.1493
+   
+   for GFN2-xTB:
+   * C. Bannwarth, S. Ehlert and S. Grimme., J. Chem. Theory Comput., 2019,
+     15, 1652-1671. DOI: 10.1021/acs.jctc.8b01176
+   for GFN1-xTB:
+   * S. Grimme, C. Bannwarth, P. Shushkov, J. Chem. Theory Comput., 2017,
+     13, 1989-2009. DOI: 10.1021/acs.jctc.7b00118
+   for GFN0-xTB:
+   * P. Pracht, E. Caldeweyher, S. Ehlert, S. Grimme, ChemRxiv, 2019, preprint.
+     DOI: 10.26434/chemrxiv.8326202.v1
+   for GFN-FF:
+   * S. Spicher and S. Grimme, Angew. Chem. Int. Ed., 2020, 59, 15665-15673.
+     DOI: 10.1002/anie.202004239
+   
+   for ALPB and GBSA implicit solvation:
+   * S. Ehlert, M. Stahn, S. Spicher, S. Grimme, J. Chem. Theory Comput.,
+     2021, 17, 4250-4261. DOI: 10.1021/acs.jctc.1c00471
+   
+   for ddCOSMO and CPCM-X implicit solvation:
+   * M. Stahn, S. Ehlert, S. Grimme, J. Phys. Chem. A,
+     2023, XX, XXXX-XXXX. DOI: 10.1021/acs.jpca.3c04382
+   
+   for DFT-D4:
+   * E. Caldeweyher, C. Bannwarth and S. Grimme, J. Chem. Phys., 2017,
+     147, 034112. DOI: 10.1063/1.4993215
+   * E. Caldeweyher, S. Ehlert, A. Hansen, H. Neugebauer, S. Spicher,
+     C. Bannwarth and S. Grimme, J. Chem. Phys., 2019, 150, 154122.
+     DOI: 10.1063/1.5090222
+   * E. Caldeweyher, J.-M. Mewes, S. Ehlert and S. Grimme, Phys. Chem. Chem. Phys.
+     2020, 22, 8499-8512. DOI: 10.1039/D0CP00502A
+   
+   for sTDA-xTB:
+   * S. Grimme and C. Bannwarth, J. Chem. Phys., 2016, 145, 054103.
+     DOI: 10.1063/1.4959605
+   
+   in the mass-spec context:
+   * V. Asgeirsson, C. Bauer and S. Grimme, Chem. Sci., 2017, 8, 4879.
+     DOI: 10.1039/c7sc00601b
+   * J. Koopman and S. Grimme, ACS Omega 2019, 4, 12, 15120-15133.
+     DOI: 10.1021/acsomega.9b02011
+   
+   for metadynamics refer to:
+   * S. Grimme, J. Chem. Theory Comput., 2019, 155, 2847-2862
+     DOI: 10.1021/acs.jctc.9b00143
+   
+   for SPH calculations refer to:
+   * S. Spicher and S. Grimme, J. Chem. Theory Comput., 2021, 17, 1701-1714
+     DOI: 10.1021/acs.jctc.0c01306
+   
+   for ONIOM refer to:
+   * C. Plett, A. Katbashev, S. Ehlert, S. Grimme, M. Bursch,
+     Phys. Chem. Chem. Phys., 2023, 25, 17860-17868. DOI: 10.1039/D3CP02178E
+   
+   for DIPRO refer to:
+   * J. Kohn, N. Gildemeister, S. Grimme, D. Fazzi, A. Hansen,
+     J. Chem. Phys., 2023, just accepted.
+   
+   for PTB refer to:
+   * S. Grimme, M. Mueller, A. Hansen, J. Chem. Phys., 2023, 158, 124111.
+     DOI: 10.1063/5.0137838
+   
+   with help from (in alphabetical order)
+   P. Atkinson, C. Bannwarth, F. Bohle, G. Brandenburg, E. Caldeweyher
+   M. Checinski, S. Dohm, S. Ehlert, S. Ehrlich, I. Gerasimov, C. Hölzer
+   A. Katbashev, J. Kohn, J. Koopman, C. Lavigne, S. Lehtola, F. März, M. Müller,
+   F. Musil, H. Neugebauer, J. Pisarek, C. Plett, P. Pracht, F. Pultar,
+   J. Seibert, P. Shushkov, S. Spicher, M. Stahn, M. Steiner, T. Strunk,
+   J. Stückrath, T. Rose, and J. Unsleber
+   
+ * started run on 2026/12/12 at 10:48:56.940     
+   ID    Z sym.   atoms
+    1    6 C      1-7, 12, 14-21, 44-49, 51, 53
+    2    8 O      8-11, 13, 22-25, 50, 52
+    3    1 H      26-42, 54-64
+    4    7 N      43
+
+           -------------------------------------------------
+          |                Calculation Setup                |
+           -------------------------------------------------
+
+          program call               : <orca_dir>\xtb-6.7.1pre\xtb.exe  03_xtb_freq_XTB.xyz --grad -c 0 -u 1 -P 1 --namespace 03_xtb_freq --input 03_xtb_freq_XTB.input.tmp --alpb WATER --acc 0.100000      
+          calculation namespace      : 03_xtb_freq
+          coordinate file            : 03_xtb_freq_XTB.xyz
+          omp threads                :                     1
+
+
+molecular fragmentation (1/2 indicates fragments):
+1111111111111111111111111111111111111111112222222222222222222222
+# atoms in fragment 1/2:    42    22
+ fragment masses (1/2) :      353.30      153.18
+CMA distance (Bohr)    :  11.573
+constraining FC (au)   :  0.0500
+
+           -------------------------------------------------
+          |                 G F N 2 - x T B                 |
+           -------------------------------------------------
+
+        Reference                      10.1021/acs.jctc.8b01176
+      * Hamiltonian:
+        H0-scaling (s, p, d)           1.850000    2.230000    2.230000
+        zeta-weighting                 0.500000
+      * Dispersion:
+        s8                             2.700000
+        a1                             0.520000
+        a2                             5.000000
+        s9                             5.000000
+      * Repulsion:
+        kExp                           1.500000    1.000000
+        rExp                           1.000000
+      * Coulomb:
+        alpha                          2.000000
+        third order                    shell-resolved
+        anisotropic                    true
+        a3                             3.000000
+        a5                             4.000000
+        cn-shift                       1.200000
+        cn-exp                         4.000000
+        max-rad                        5.000000
+
+      * Solvation model:               ALPB
+        Solvent                        WATER
+        Parameter file                 internal GFN2-xTB/ALPB
+        Dielectric constant                8.0200E+01
+        Reference state                gsolv [1 M gas/solution]
+        Free energy shift                  1.0808E-03 Eh       6.7819E-01 kcal/mol
+        Temperature                        2.9815E+02 K
+        Density                            1.0000E+00 kg/L
+        Solvent mass                       1.8000E+01 g/mol
+        Interaction kernel             P16
+        Born radius scaling (c1)           1.4744E+00
+        Born radii integrator          GBOBC
+        Born offset                        0.0000E+00 a0       0.0000E+00 AA
+        H-bond correction              true
+        Ion screening                  false
+        Surface tension                    1.0000E-05 Eh       1.5569E+01 dyn/cm
+        Grid points                               230 per atom
+
+          ...................................................
+          :                      SETUP                      :
+          :.................................................:
+          :  # basis functions                 172          :
+          :  # atomic orbitals                 172          :
+          :  # shells                          100          :
+          :  # electrons                       195          :
+          :  max. iterations                   250          :
+          :  Hamiltonian                  GFN2-xTB          :
+          :  restarted?                      false          :
+          :  GBSA solvation                   true          :
+          :  PC potential                    false          :
+          :  electronic temp.          300.0000000     K    :
+          :  accuracy                    0.1000000          :
+          :  -> integral cutoff          0.3500000E+02      :
+          :  -> integral neglect         0.1000000E-08      :
+          :  -> SCF convergence          0.1000000E-06 Eh   :
+          :  -> wf. convergence          0.1000000E-04 e    :
+          :  Broyden damping             0.4000000          :
+          :  net charge                          0          :
+          :  unpaired electrons                  1          :
+          ...................................................
+
+ iter      E             dE          RMSdq      gap      omega  full diag
+   1   -114.4000260 -0.114400E+03  0.484E+00    2.25       0.0  T
+   2   -114.5470813 -0.147055E+00  0.262E+00    1.96       1.0  T
+   3   -114.5288561  0.182252E-01  0.162E+00    0.94       1.0  T
+   4   -114.5930445 -0.641884E-01  0.644E-01    1.79       1.0  T
+   5   -114.5739103  0.191342E-01  0.659E-01    2.10       1.0  T
+   6   -114.5968036 -0.228933E-01  0.401E-01    1.94       1.0  T
+   7   -114.6068545 -0.100509E-01  0.113E-01    2.07       1.0  T
+   8   -114.6058108  0.104365E-02  0.163E-01    2.03       1.0  T
+   9   -114.6072634 -0.145254E-02  0.725E-02    2.07       1.0  T
+  10   -114.6076416 -0.378271E-03  0.211E-02    2.06       1.0  T
+  11   -114.6076708 -0.291835E-04  0.532E-03    2.06       2.3  T
+  12   -114.6076718 -0.960216E-06  0.235E-03    2.06       5.3  T
+  13   -114.6076717  0.443135E-07  0.175E-03    2.06       7.1  T
+  14   -114.6076719 -0.179981E-06  0.478E-04    2.06      26.1  T
+  15   -114.6076719  0.186722E-07  0.624E-04    2.06      20.0  T
+  16   -114.6076719 -0.275167E-07  0.758E-05    2.06     164.9  T
+  17   -114.6076719 -0.219984E-10  0.405E-05    2.06     309.0  T
+
+   *** convergence criteria satisfied after 17 iterations ***
+
+         #    Occupation            Energy/Eh            Energy/eV
+      -------------------------------------------------------------
+         1        2.0000           -0.7518793             -20.4597
+       ...           ...                  ...                  ...
+        92        2.0000           -0.4110228             -11.1845
+        93        2.0000           -0.4088099             -11.1243
+        94        2.0000           -0.4064180             -11.0592
+        95        2.0000           -0.4041690             -10.9980
+        96        1.9881           -0.3768257             -10.2539
+        97        1.8242           -0.3740969             -10.1797
+        98        1.1877           -0.3712373             -10.1019 (HOMO)
+        99                         -0.2955755              -8.0430 (LUMO)
+       100                         -0.2321127              -6.3161
+       101                         -0.2293071              -6.2398
+       102                         -0.2273646              -6.1869
+       103                         -0.2201055              -5.9894
+       ...                                ...                  ...
+       172                          0.6923030              18.8385
+      -------------------------------------------------------------
+                  HL-Gap            0.0756618 Eh            2.0589 eV
+             Fermi-level           -0.3530177 Eh           -9.6061 eV
+
+ SCC (total)                   0 d,  0 h,  0 min,  0.201 sec
+ SCC setup                      ...        0 min,  0.010 sec (  4.975%)
+ Dispersion                     ...        0 min,  0.001 sec (  0.497%)
+ classical contributions        ...        0 min,  0.000 sec (  0.000%)
+ integral evaluation            ...        0 min,  0.021 sec ( 10.448%)
+ iterations                     ...        0 min,  0.113 sec ( 56.219%)
+ molecular gradient             ...        0 min,  0.051 sec ( 25.373%)
+ printout                       ...        0 min,  0.005 sec (  2.488%)
+
+         :::::::::::::::::::::::::::::::::::::::::::::::::::::
+         ::                     SUMMARY                     ::
+         :::::::::::::::::::::::::::::::::::::::::::::::::::::
+         :: total energy            -113.366323816073 Eh    ::
+         :: total w/o Gsasa/hb      -113.343170482604 Eh    ::
+         :: gradient norm              0.000016073387 Eh/a0 ::
+         :: HOMO-LUMO gap              2.058861099865 eV    ::
+         ::.................................................::
+         :: SCC energy              -114.605391334056 Eh    ::
+         :: -> isotropic ES            0.403861976810 Eh    ::
+         :: -> anisotropic ES         -0.033264571923 Eh    ::
+         :: -> anisotropic XC          0.011146798301 Eh    ::
+         :: -> dispersion             -0.075445829211 Eh    ::
+         :: -> Gsolv                  -0.105324032813 Eh    ::
+         ::    -> Gelec               -0.082170699344 Eh    ::
+         ::    -> Gsasa                0.007469164663 Eh    ::
+         ::    -> Ghb                 -0.031703257830 Eh    ::
+         ::    -> Gshift               0.001080759698 Eh    ::
+         :: repulsion energy           1.239067517982 Eh    ::
+         :: add. restraining           0.000000000000 Eh    ::
+         :: total charge               0.000000000004 e     ::
+         :::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+
+Property printout bound to 'properties.out'
+
+           -------------------------------------------------
+          | TOTAL ENERGY             -113.366323816073 Eh   |
+          | GRADIENT NORM               0.000016073387 Eh/α |
+          | HOMO-LUMO GAP               2.058861099865 eV   |
+           -------------------------------------------------
+
+------------------------------------------------------------------------
+ * finished run on 2026/12/12 at 10:48:57.259     
+------------------------------------------------------------------------
+ total:
+ * wall-time:     0 d,  0 h,  0 min,  0.315 sec
+ *  cpu-time:     0 d,  0 h,  0 min,  0.281 sec
+ * ratio c/w:     0.893 speedup
+ SCF:
+ * wall-time:     0 d,  0 h,  0 min,  0.207 sec
+ *  cpu-time:     0 d,  0 h,  0 min,  0.203 sec
+ * ratio c/w:     0.981 speedup
+
+
+-------------------------   --------------------
+FINAL SINGLE POINT ENERGY      -113.366323816070
+-------------------------   --------------------
+
+
+-------------
+DIPOLE MOMENT
+-------------
+                                X             Y             Z
+Total Dipole Moment    :     -0.75000      -2.05800       5.68500
+                        -----------------------------------------
+Magnitude (a.u.)       :      6.09238
+Magnitude (Debye)      :     15.48560
+
+
+------------------
+CARTESIAN GRADIENT
+------------------
+
+   1   C   :    0.000002458   -0.000000069    0.000000437
+   2   C   :    0.000002303    0.000000544    0.000000669
+   3   C   :    0.000001729    0.000000581    0.000000591
+   4   C   :    0.000001339    0.000000047    0.000000078
+   5   C   :    0.000001604   -0.000000610    0.000000047
+   6   C   :    0.000001976   -0.000000524    0.000000192
+   7   C   :    0.000001318   -0.000000527   -0.000000392
+   8   O   :    0.000000710   -0.000000866   -0.000000260
+   9   O   :    0.000001123   -0.000000066    0.000000402
+  10   O   :    0.000002229   -0.000001124   -0.000000201
+  11   O   :    0.000000567    0.000000262    0.000000429
+  12   C   :   -0.000000261    0.000000819    0.000000983
+  13   O   :    0.000000407    0.000001213    0.000000276
+  14   C   :   -0.000000577    0.000000690    0.000000022
+  15   C   :   -0.000000700    0.000000326    0.000000177
+  16   C   :   -0.000001121    0.000000276   -0.000000092
+  17   C   :   -0.000001524   -0.000000389   -0.000000270
+  18   C   :   -0.000001875   -0.000000248   -0.000000380
+  19   C   :   -0.000002583    0.000000154   -0.000000546
+  20   C   :   -0.000002974    0.000000582    0.000000080
+  21   C   :   -0.000001956    0.000000673   -0.000000130
+  22   O   :   -0.000003022   -0.000000141   -0.000000952
+  23   O   :   -0.000001833   -0.000001417   -0.000001105
+  24   O   :    0.000002284    0.000000921    0.000000925
+  25   O   :    0.000002635    0.000001496    0.000001140
+  26   H   :    0.000002984   -0.000000137    0.000000481
+  27   H   :    0.000002676    0.000000012    0.000000481
+  28   H   :    0.000001635    0.000000874    0.000000796
+  29   H   :    0.000001588    0.000001311    0.000001109
+  30   H   :    0.000001110    0.000000305    0.000000294
+  31   H   :    0.000002098   -0.000000633   -0.000000030
+  32   H   :    0.000001172   -0.000000827   -0.000000250
+  33   H   :    0.000002070   -0.000001634   -0.000000503
+  34   H   :   -0.000000969    0.000001277    0.000000484
+  35   H   :   -0.000000326   -0.000000241   -0.000000256
+  36   H   :   -0.000000857   -0.000000785   -0.000000658
+  37   H   :   -0.000002902    0.000001002   -0.000000053
+  38   H   :   -0.000001883    0.000001180    0.000000163
+  39   H   :   -0.000002071   -0.000000922    0.000000103
+  40   H   :   -0.000001456   -0.000001392   -0.000000965
+  41   H   :    0.000002981    0.000000623    0.000001069
+  42   H   :    0.000002753    0.000000977    0.000001333
+  43   N   :   -0.000000019    0.000000093    0.000000266
+  44   C   :    0.000000309    0.000000531    0.000000329
+  45   C   :   -0.000000565    0.000000683    0.000000335
+  46   C   :   -0.000000441    0.000000450   -0.000000222
+  47   C   :   -0.000000896   -0.000000629   -0.000000137
+  48   C   :   -0.000000679   -0.000001156   -0.000000656
+  49   C   :   -0.000002491   -0.000000825   -0.000000153
+  50   O   :   -0.000000696   -0.000002058   -0.000001749
+  51   C   :   -0.000002149    0.000000884   -0.000000278
+  52   O   :   -0.000002725   -0.000001806   -0.000002004
+  53   C   :   -0.000001326    0.000000069   -0.000000417
+  54   H   :   -0.000000330    0.000000474    0.000000039
+  55   H   :   -0.000000104   -0.000000315   -0.000000285
+  56   H   :    0.000000801    0.000000026    0.000000082
+  57   H   :    0.000000680    0.000000004    0.000000141
+  58   H   :    0.000000674    0.000000839    0.000000561
+  59   H   :   -0.000000049    0.000000813    0.000000548
+  60   H   :   -0.000000614    0.000001093    0.000000368
+  61   H   :    0.000000254   -0.000000450   -0.000000178
+  62   H   :   -0.000000338   -0.000001344   -0.000000875
+  63   H   :   -0.000002313   -0.000001244   -0.000001279
+  64   H   :   -0.000001839    0.000000277   -0.000000154
+
+Difference to translation invariance:
+           :   -0.0000000000   -0.0000000000    0.0000000000
+
+Difference to rotation invariance:
+           :    0.0000203118   -0.0007192815    0.0005400090
+
+Norm of the Cartesian gradient     ...    0.0000160734
+RMS gradient                       ...    0.0000011600
+MAX gradient                       ...    0.0000030221
+
+----------------------------------------------------------------------------
+                           ORCA NUMERICAL FREQUENCIES
+----------------------------------------------------------------------------
+
+Number of atoms                ... 64
+Central differences            ... used
+Translation invariance         ... used
+Number of displacements        ... 384 - 6
+Numerical increment            ... 5.000e-03 bohr
+IR-spectrum generation         ... on
+Raman-spectrum generation      ... off
+Surface Crossing Hessian       ... off
+
+The output will be reduced. Please look at the following files:
+SCF program output             ... >03_xtb_freq.lastscf
+Integral program output        ... >03_xtb_freq.lastint
+Gradient program output        ... >03_xtb_freq.lastgrad
+Dipole moment program output   ... >03_xtb_freq.lastmom
+
+	<< Calculating gradient on displaced geometry   1 (of 378) >>
+	<< Calculating gradient on displaced geometry   2 (of 378) >>
+	<< Calculating gradient on displaced geometry   3 (of 378) >>
+	<< Calculating gradient on displaced geometry   4 (of 378) >>
+	<< Calculating gradient on displaced geometry   5 (of 378) >>
+	<< Calculating gradient on displaced geometry   6 (of 378) >>
+	<< Calculating gradient on displaced geometry   7 (of 378) >>
+	<< Calculating gradient on displaced geometry   8 (of 378) >>
+	<< Calculating gradient on displaced geometry   9 (of 378) >>
+	<< Calculating gradient on displaced geometry  10 (of 378) >>
+	<< Calculating gradient on displaced geometry  11 (of 378) >>
+	<< Calculating gradient on displaced geometry  12 (of 378) >>
+	<< Calculating gradient on displaced geometry  13 (of 378) >>
+	<< Calculating gradient on displaced geometry  14 (of 378) >>
+	<< Calculating gradient on displaced geometry  15 (of 378) >>
+	<< Calculating gradient on displaced geometry  16 (of 378) >>
+	<< Calculating gradient on displaced geometry  17 (of 378) >>
+	<< Calculating gradient on displaced geometry  18 (of 378) >>
+	<< Calculating gradient on displaced geometry  19 (of 378) >>
+	<< Calculating gradient on displaced geometry  20 (of 378) >>
+	<< Calculating gradient on displaced geometry  21 (of 378) >>
+	<< Calculating gradient on displaced geometry  22 (of 378) >>
+	<< Calculating gradient on displaced geometry  23 (of 378) >>
+	<< Calculating gradient on displaced geometry  24 (of 378) >>
+	<< Calculating gradient on displaced geometry  25 (of 378) >>
+	<< Calculating gradient on displaced geometry  26 (of 378) >>
+	<< Calculating gradient on displaced geometry  27 (of 378) >>
+	<< Calculating gradient on displaced geometry  28 (of 378) >>
+	<< Calculating gradient on displaced geometry  29 (of 378) >>
+	<< Calculating gradient on displaced geometry  30 (of 378) >>
+	<< Calculating gradient on displaced geometry  31 (of 378) >>
+	<< Calculating gradient on displaced geometry  32 (of 378) >>
+	<< Calculating gradient on displaced geometry  33 (of 378) >>
+	<< Calculating gradient on displaced geometry  34 (of 378) >>
+	<< Calculating gradient on displaced geometry  35 (of 378) >>
+	<< Calculating gradient on displaced geometry  36 (of 378) >>
+	<< Calculating gradient on displaced geometry  37 (of 378) >>
+	<< Calculating gradient on displaced geometry  38 (of 378) >>
+	<< Calculating gradient on displaced geometry  39 (of 378) >>
+	<< Calculating gradient on displaced geometry  40 (of 378) >>
+	<< Calculating gradient on displaced geometry  41 (of 378) >>
+	<< Calculating gradient on displaced geometry  42 (of 378) >>
+	<< Calculating gradient on displaced geometry  43 (of 378) >>
+	<< Calculating gradient on displaced geometry  44 (of 378) >>
+	<< Calculating gradient on displaced geometry  45 (of 378) >>
+	<< Calculating gradient on displaced geometry  46 (of 378) >>
+	<< Calculating gradient on displaced geometry  47 (of 378) >>
+	<< Calculating gradient on displaced geometry  48 (of 378) >>
+	<< Calculating gradient on displaced geometry  49 (of 378) >>
+	<< Calculating gradient on displaced geometry  50 (of 378) >>
+	<< Calculating gradient on displaced geometry  51 (of 378) >>
+	<< Calculating gradient on displaced geometry  52 (of 378) >>
+	<< Calculating gradient on displaced geometry  53 (of 378) >>
+	<< Calculating gradient on displaced geometry  54 (of 378) >>
+	<< Calculating gradient on displaced geometry  55 (of 378) >>
+	<< Calculating gradient on displaced geometry  56 (of 378) >>
+	<< Calculating gradient on displaced geometry  57 (of 378) >>
+	<< Calculating gradient on displaced geometry  58 (of 378) >>
+	<< Calculating gradient on displaced geometry  59 (of 378) >>
+	<< Calculating gradient on displaced geometry  60 (of 378) >>
+	<< Calculating gradient on displaced geometry  61 (of 378) >>
+	<< Calculating gradient on displaced geometry  62 (of 378) >>
+	<< Calculating gradient on displaced geometry  63 (of 378) >>
+	<< Calculating gradient on displaced geometry  64 (of 378) >>
+	<< Calculating gradient on displaced geometry  65 (of 378) >>
+	<< Calculating gradient on displaced geometry  66 (of 378) >>
+	<< Calculating gradient on displaced geometry  67 (of 378) >>
+	<< Calculating gradient on displaced geometry  68 (of 378) >>
+	<< Calculating gradient on displaced geometry  69 (of 378) >>
+	<< Calculating gradient on displaced geometry  70 (of 378) >>
+	<< Calculating gradient on displaced geometry  71 (of 378) >>
+	<< Calculating gradient on displaced geometry  72 (of 378) >>
+	<< Calculating gradient on displaced geometry  73 (of 378) >>
+	<< Calculating gradient on displaced geometry  74 (of 378) >>
+	<< Calculating gradient on displaced geometry  75 (of 378) >>
+	<< Calculating gradient on displaced geometry  76 (of 378) >>
+	<< Calculating gradient on displaced geometry  77 (of 378) >>
+	<< Calculating gradient on displaced geometry  78 (of 378) >>
+	<< Calculating gradient on displaced geometry  79 (of 378) >>
+	<< Calculating gradient on displaced geometry  80 (of 378) >>
+	<< Calculating gradient on displaced geometry  81 (of 378) >>
+	<< Calculating gradient on displaced geometry  82 (of 378) >>
+	<< Calculating gradient on displaced geometry  83 (of 378) >>
+	<< Calculating gradient on displaced geometry  84 (of 378) >>
+	<< Calculating gradient on displaced geometry  85 (of 378) >>
+	<< Calculating gradient on displaced geometry  86 (of 378) >>
+	<< Calculating gradient on displaced geometry  87 (of 378) >>
+	<< Calculating gradient on displaced geometry  88 (of 378) >>
+	<< Calculating gradient on displaced geometry  89 (of 378) >>
+	<< Calculating gradient on displaced geometry  90 (of 378) >>
+	<< Calculating gradient on displaced geometry  91 (of 378) >>
+	<< Calculating gradient on displaced geometry  92 (of 378) >>
+	<< Calculating gradient on displaced geometry  93 (of 378) >>
+	<< Calculating gradient on displaced geometry  94 (of 378) >>
+	<< Calculating gradient on displaced geometry  95 (of 378) >>
+	<< Calculating gradient on displaced geometry  96 (of 378) >>

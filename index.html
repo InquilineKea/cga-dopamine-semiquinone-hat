@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DFT choices explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--sub:light-dark(#4a4f5a,#a9adbd);--acc:light-dark(#1d2bd8,#8b95ff);--mute:light-dark(#9aa0ab,#5d6276);--soft:light-dark(#eef0f4,#161829);--line:light-dark(#d9dce3,#2a2d42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px)}
+h2{font-size:clamp(26px,3vw,34px);margin-bottom:10px}
+h3{font-size:26px;margin:4px 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header p{color:var(--sub);margin-top:12px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);border-block:1px solid var(--line)}
+#view{position:relative;height:clamp(440px,66vh,660px);background:var(--soft);overflow:hidden}
+#view canvas{display:block;width:100%;height:100%;cursor:grab}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;left:0;top:0;font-size:13px;line-height:1.3;white-space:nowrap;padding:2px 7px;border-radius:5px;background:color-mix(in srgb,var(--bg) 85%,transparent);color:var(--ink);will-change:transform}
+.lab.you{font-weight:600}
+.lab.rec{color:var(--acc);font-weight:600}
+.lab.dim{color:var(--sub);background:none}
+.lab.w{white-space:normal;width:max-content;max-width:9em;text-align:center}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--sub);pointer-events:none}
+#panel{padding:22px clamp(16px,2.5vw,28px);border-left:1px solid var(--line);height:clamp(440px,66vh,660px);overflow:auto}
+.tag{display:inline-block;font-size:13px;padding:3px 9px;border-radius:99px;background:var(--soft);margin:0 6px 6px 0}
+.tag.acc{background:var(--acc);color:#fff}
+.tag.ink{background:var(--ink);color:var(--bg)}
+dl{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:8px 14px;margin:14px 0 16px}
+dt{color:var(--sub);font-size:14px}
+dd{margin:0}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.opts button{font-size:14px;padding:0 11px}
+.verdict{border-left:3px solid var(--acc);padding-left:12px}
+.note{font-size:14px;color:var(--sub)}
+.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:6px 0 14px}.tbl td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}.tbl td:last-child{text-align:right;padding-left:16px;white-space:nowrap}.tbl tr.sum td{font-weight:600}
+.lower{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,5vw,64px)}
+#prof{width:100%;height:260px;display:block}
+.big{font-family:Spectral,Georgia,serif;font-size:clamp(40px,6vw,60px);line-height:1;color:var(--acc)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:14px 0}
+.pair span{display:block;font-size:14px;color:var(--sub);margin-top:4px}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+label{font-weight:500}
+footer{border-top:1px solid var(--line)}
+@media(max-width:860px){.stage,.lower{grid-template-columns:minmax(0,1fr)}#panel{border-left:0;border-top:1px solid var(--line);height:auto}#view{height:460px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>DFT choices explorer</h1>
+<p>Every method, basis set, job and assumption behind the chlorogenic acid → dopamine semiquinone hydrogen-transfer run (ORCA 6.1.1, r2SCAN-3c, CPCM water). All jobs finished Dec 13, 3:28 am; 37 °C thermochemistry added at 11 am.</p>
+<nav aria-label="Views">
+<button id="b-methods" data-v="methods">Methods</button>
+<button id="b-basis" data-v="basis">Basis sets</button>
+<button id="b-workflow" data-v="workflow">Workflow and Hessians</button>
+<button id="b-assumptions" data-v="assumptions">Assumptions</button>
+</nav>
+</div></header>
+
+<section class="stage">
+<div id="view"><div id="labels"></div><div class="hint" id="hint">Drag to orbit · scroll or pinch to zoom · click an object</div></div>
+<aside id="panel" aria-live="polite"><p class="note">Loading the 3D scene…</p></aside>
+</section>
+
+<section class="band"><div class="wrap lower">
+<div>
+<h2>So far, the reaction is slightly uphill</h2>
+<p>Free energies from the finished r2SCAN-3c Hessians at 25 °C, in kcal/mol relative to the reactant complex. At 37 °C they are +4.59 and +1.79: the same at this scale.</p>
+<svg id="prof" role="img" aria-label="Energy profile: reactant complex 0.0, transition state plus 4.6, product complex plus 1.8 kcal per mol"></svg>
+<p class="note">The TS is now a verified saddle point with one imaginary mode (−1391 cm⁻¹), and both path traces from it converged to these two complexes. These are still r2SCAN-3c numbers. Hybrid and coupled-cluster methods usually raise barriers like this one. A +1.8 kcal/mol reaction energy is close enough to zero that a higher-level method could flip its sign.</p>
+</div>
+<div>
+<h2>What a barrier error does to the rate</h2>
+<label for="err">Barrier error: <span id="errv">3.0</span> kcal/mol</label>
+<input type="range" id="err" min="0" max="8" step="0.1" value="3">
+<div class="pair">
+<div><div class="big" id="f37">130×</div><span>rate error at 37 °C (body)</span></div>
+<div><div class="big" id="f25">160×</div><span>rate error at 25 °C (ORCA default)</span></div>
+</div>
+<p class="note">Factor = exp(error / RT). Body temperature barely changes the sensitivity; the error in the barrier is what matters.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap lower">
+<div>
+<h2>Zero-point energy cancels 40% of the barrier</h2>
+<p>How the three finished Hessians turn the electronic barrier into a free-energy barrier, in kcal/mol at 25 °C.</p>
+<table class="tbl">
+<tr><td>Electronic barrier</td><td>+6.8</td></tr>
+<tr><td>Zero-point energy lost: the O–H stretch (3321 cm⁻¹) becomes the transfer mode</td><td>−2.8</td></tr>
+<tr><td>Thermal vibrational energy</td><td>−0.5</td></tr>
+<tr class="sum"><td>Enthalpy barrier ΔH‡</td><td>+3.4</td></tr>
+<tr><td>Entropy cost: the complex tightens (O···O 2.75 → 2.40 Å)</td><td>+1.1</td></tr>
+<tr class="sum"><td>Free-energy barrier ΔG‡</td><td>+4.6</td></tr>
+</table>
+<p class="note">That O–H stretch sits 400–500 cm⁻¹ below the free O–H stretches in the same molecule (about 3720–3800 cm⁻¹), the mark of a fairly strong hydrogen bond to O52. At the TS, 77% of the transfer mode’s motion is the hydrogen itself.</p>
+</div>
+<div>
+<h2>A number you could measure</h2>
+<p>Giving the transferring hydrogen deuterium’s mass and recomputing the frequencies predicts the kinetic isotope effect, k<sub>H</sub>/k<sub>D</sub>, at 37 °C:</p>
+<div class="pair">
+<div><div class="big">4.4</div><span>without tunneling</span></div>
+<div><div class="big">6.0</div><span>with Wigner tunneling</span></div>
+</div>
+<p class="note">A measured value well above 7 would mean more tunneling than the Wigner correction captures. A value near 1 would mean the mechanism is not this hydrogen transfer. Primary effect only (H39 deuterated), from harmonic partition functions.</p>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap"><p class="note">Barrier errors, costs and impact ranges are rough, literature-typical estimates for this kind of system, not measurements on it. Energies, frequencies and job states are from the ORCA output files in this folder. The isotope effect comes from the same Hessians with H39 given deuterium’s mass. Function counts marked ~ are estimates.</p></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const view=$('#view'),panel=$('#panel'),labels=$('#labels');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RT37=0.6163,RT25=0.5925;
+const fmt=x=>x<10?x.toFixed(1):x<1e6?Math.round(x).toLocaleString('en-US'):x.toExponential(1).replace('e+',' × 10^');
+
+/* ---------- data ---------- */
+const M=[
+{id:'xtb',name:'GFN2-xTB',x:-1.6,y:0,cost:0.002,role:'mute',cls:'Semiempirical tight-binding',where:'Rowan; xTB locally',err:'often 5–10 kcal/mol',errN:8,time:'seconds',use:'Made the cheap starting guess and the seed Hessian for the TS search.',verdict:'Right for scouting. Never for final numbers.'},
+{id:'nnp',name:'UMA / OMol25 NNP',x:1.6,y:0,cost:0.0005,role:'mute',cls:'Neural network potential trained on ωB97M-V/def2-TZVPD data',where:'Rowan',err:'not well tested on radical transition states',errN:null,time:'seconds',use:'Not used yet. Could pre-optimize structures and give a better starting Hessian.',verdict:'A fast helper for searches. Check it against DFT before trusting a barrier.'},
+{id:'r2',name:'r2SCAN-3c',x:0,y:6,cost:1,role:'ink',you:1,cls:'Meta-GGA composite: r2SCAN + def2-mTZVPP + D4 + gCP',where:'Rowan; local ORCA (finished)',err:'typically 3–8 kcal/mol too low for radical H transfers',errN:5.5,time:'about 2–3 min per energy on a 12-core desktop',use:'Every geometry, Hessian and reaction path in this project.',verdict:'Keep it for geometries and frequencies. Do not trust its barrier on its own.'},
+{id:'wx3c',name:'ωB97X-3c',x:-2.05,y:8,cost:1.5,role:'mute',cls:'Range-separated hybrid composite: vDZP basis + D4',where:'Rowan; local ORCA',err:'about 2–3 kcal/mol',errN:2.5,time:'a few minutes per energy',use:'Optional cheap hybrid cross-check on the same geometries.',verdict:'A quick test of whether the r2SCAN-3c barrier moves when exact exchange is added.'},
+{id:'wmv',name:'ωB97M-V',x:2.05,y:8,cost:20,role:'acc',rec:1,cls:'Range-separated hybrid meta-GGA with VV10 dispersion',where:'Rowan; local ORCA',err:'about 1–2 kcal/mol',errN:1.5,time:'roughly 30–90 min per energy with def2-TZVPPD',use:'Recommended: single points on reactant, TS and product in CPCM water, plus points along the reaction path.',verdict:'The best-value upgrade. Start here.'},
+{id:'dsd',name:'DSD-BLYP-D3BJ',x:0,y:10,cost:50,role:'mute',cls:'Spin-component-scaled double hybrid',where:'Rowan; local ORCA',err:'about 1–1.5 kcal/mol',errN:1.2,time:'roughly 1–3 h per energy',use:'Optional second high-level check. The top rung Rowan offers.',verdict:'Use it as a Rowan-only check, or as a tiebreaker if ωB97M-V and DLPNO disagree.'},
+{id:'cc',name:'DLPNO-CCSD(T)',x:0,y:12.5,cost:200,role:'acc',rec:1,cls:'Local coupled cluster on an open-shell (UHF) reference',where:'Local ORCA only. Rowan offers no coupled cluster.',err:'about 0.5–1 kcal/mol with TightPNO and a large or extrapolated basis',errN:0.8,time:'many hours and tens of GB of RAM per point',use:'Strongest check: single points on the same three structures once the current jobs finish. Check the T1 diagnostic.',verdict:'The reference number. If it agrees with ωB97M-V within 1–2 kcal/mol, trust the barrier.'}];
+const RUNGS=[[2,'Rung 1 · LDA (not used)'],[4,'Rung 2 · GGA (not used)'],[6,'Rung 3 · meta-GGA'],[8,'Rung 4 · hybrid'],[10,'Rung 5 · double hybrid'],[0,'Below the ladder: xTB, NNPs'],[12.5,'Beyond DFT: coupled cluster']];
+
+const B=[
+{id:'svp',name:'def2-SVP',s:2,p:1,d:0,f:0,dif:0,n:'~600',cost:'~0.4×',note:'Split valence: two functions per valence orbital and one polarization set. Fine for rough geometries, too small for final barriers.'},
+{id:'mtz',name:'def2-mTZVPP',s:3,p:1,d:0,f:0,dif:0,n:'884 (from the ORCA output)',cost:'1× (now)',you:1,note:'The trimmed triple-zeta basis built into r2SCAN-3c. Drawn approximately: how it is trimmed differs by element.'},
+{id:'tz',name:'def2-TZVPP',s:3,p:2,d:1,f:0,dif:0,n:'~1,500',cost:'~5×',note:'Three functions per valence orbital and two polarization sets. The second P mainly adds p and d shapes on hydrogen, which the moving H needs.'},
+{id:'tzd',name:'def2-TZVPPD',s:3,p:2,d:1,f:0,dif:1,n:'~1,750',cost:'~7×',rec:1,note:'TZVPP plus diffuse functions for loosely held electrons. Safer for the carboxylate anion. Recommended for the ωB97M-V single points.'},
+{id:'qz',name:'def2-QZVPP',s:4,p:3,d:2,f:1,dif:0,n:'~2,900',cost:'~35×',note:'Quadruple-zeta, close to the complete-basis limit for DFT. Paired with a TZ result to extrapolate DLPNO-CCSD(T).'}];
+
+const ST={done:['Finished','ink'],stopped:['Stopped at its cycle limit, unconverged','mute'],running:['Running now','acc'],queued:['Queued: starts automatically','mute'],proposed:['Proposed, not set up','acc']};
+const W=[
+{id:'seed',name:'xTB seed Hessian',x:-9,z:0,h:1,st:'done',txt:'Cheap GFN2-xTB curvature at the rough TS guess. The starting point for the DFT TS search; not used for results.'},
+{id:'opt',name:'DFT TS search (08)',x:-6,z:0,st:'stopped',txt:'r2SCAN-3c OptTS from the xTB Hessian. Ran all 70 cycles without converging: steps stayed capped and the gradient never reached the TightOpt targets.'},
+{id:'chk',name:'TS checkpoint Hessian',x:-3,z:0,h:1,st:'done',txt:'Exact DFT Hessian at a mid-search snapshot. It has the H-transfer mode at −1430 cm⁻¹ plus a tiny −8 cm⁻¹ mode, so the snapshot is not yet a clean saddle point. It seeds the restart.'},
+{id:'rst',name:'Saddle restart',x:0,z:0,st:'done',txt:'OptTS restarted from the exact DFT Hessian on 6 cores. Converged at cycle 24 at 6:44 pm. TS geometry: O22–H39 1.226 Å, H39–O52 1.172 Å, O22–O52 2.398 Å.'},
+{id:'tsf',name:'Final TS Hessian',x:3,z:0,h:1,st:'done',txt:'Exactly one imaginary mode, −1391 cm⁻¹, and it is the H transfer, so this is a true saddle point. G = −1812.97840 Eh at 25 °C, 4.6 kcal/mol above the reactant complex. ⟨S²⟩ 0.761. Finished 9:40 pm after about 3 hours.'},
+{id:'ircf',name:'Path trace forward',x:6,z:-2.5,st:'done',txt:'IRC from the TS on 6 cores. Converged after 31 steps (4 h 50 min), ending with the H back on O22 (1.00 Å): the reactant side.'},
+{id:'ircb',name:'Path trace backward',x:6,z:2.5,st:'done',txt:'IRC from the TS on 6 cores. Converged in 3 h 29 min, ending with the H on O52 (1.00 Å): the product side.'},
+{id:'endf',name:'Forward end opt',x:9,z:-2.5,st:'done',txt:'Converged in 59 min and matches the reactant complex: 0.01 kcal/mol lower, every interatomic distance within 0.06 Å. No new Hessian needed.'},
+{id:'endb',name:'Backward end opt',x:9,z:2.5,st:'done',txt:'Converged in 45 min and matches the product complex: 0.03 kcal/mol lower; only the dopamine side-chain hydrogens sit up to 0.23 Å differently. No new Hessian needed.'},
+{id:'rf',name:'Reactant Hessian',x:-3,z:4.6,h:1,st:'done',txt:'H still on chlorogenic acid O22. No imaginary modes, so a true minimum. G = −1812.98565 Eh at 25 °C. ⟨S²⟩ 0.769.'},
+{id:'pf',name:'Product Hessian',x:1.5,z:4.6,h:1,st:'done',txt:'H moved to semiquinone O52. No imaginary modes. 1.8 kcal/mol above the reactant complex at this level. ⟨S²⟩ 0.785.'},
+{id:'sp',name:'High-level single points',x:12.5,z:0,st:'proposed',txt:'ωB97M-V/def2-TZVPPD (Rowan or ORCA) and DLPNO-CCSD(T) (ORCA) energies on reactant, TS and product, plus several points along the IRC in case the true barrier top shifts.'},
+{id:'tun',name:'Tunneling correction',x:12.5,z:3.4,st:'proposed',txt:'The Wigner factor from the −1391 cm⁻¹ mode is done: about 2.7× at 37 °C, giving a predicted H/D isotope effect of about 6. Still to do: an Eckart correction, which uses the barrier shape from the path traces and is usually larger.'},
+{id:'t310',name:'Thermochemistry at 37 °C',x:12.5,z:-3.4,st:'done',an:1,txt:'Recomputed at 310.15 K from the existing Hessians in under a second, matching ORCA’s 25 °C output to within 0.004 kcal/mol. ΔG‡ +4.59 and ΔG +1.79 kcal/mol (25 °C: +4.55 and +1.78).'}];
+const WE=[['seed','opt'],['opt','chk'],['chk','rst'],['rst','tsf'],['tsf','ircf'],['tsf','ircb'],['ircf','endf'],['ircb','endb'],['endf','sp'],['endb','sp'],['tsf','sp'],['rf','sp'],['pf','sp'],['tsf','tun'],['tsf','t310']];
+
+const A=[
+{id:'xc',name:'Exchange-correlation functional',lo:2,hi:6,dir:'Barrier too low',fix:'ωB97M-V or DLPNO-CCSD(T) single points on the r2SCAN-3c geometries.',fc:'hours',txt:'r2SCAN-3c has no exact exchange, so self-interaction error over-stabilizes the stretched, half-transferred hydrogen.'},
+{id:'solv',name:'Implicit water (CPCM)',lo:1,hi:4,dir:'Either way',fix:'Add 2–4 explicit waters around O22 and O52, or compare against SMD.',fc:'days (new optimizations)',txt:'Water is a smooth dielectric here: no hydrogen bonds to the donor or acceptor oxygens, which can matter for an O–H transfer.'},
+{id:'conf',name:'One conformer, one pathway',lo:0,hi:3,dir:'Barrier too high, if a lower path exists',fix:'Conformer search on the reactant complex (CREST/xTB or Rowan), then rerun the best few.',fc:'days',txt:'The floppy 64-atom complex was explored from one starting geometry only.'},
+{id:'tun',name:'No quantum tunneling',lo:0.6,hi:2.5,dir:'Real rate faster than computed',fix:'Wigner or Eckart correction from the TS imaginary frequency.',fc:'minutes',txt:'The TS’s −1391 cm⁻¹ mode gives a Wigner factor of about 2.7× at 37 °C, worth about 0.6 kcal/mol. Eckart corrections for modes this large are often several times bigger.'},
+{id:'basis',name:'Basis-set incompleteness',lo:0.3,hi:1,dir:'Either way',fix:'Large-basis single points: def2-TZVPPD or QZVPP, or extrapolation for DLPNO.',fc:'included with the single points',txt:'Partly patched by the gCP correction built into r2SCAN-3c.'},
+{id:'harm',name:'Floppy-mode thermochemistry',lo:0.2,hi:0.8,dir:'Either way',fix:'Already applied: ORCA used Grimme’s quasi-RRHO for the low-frequency modes. Averaging over conformers would go further.',fc:'already done',txt:'13 vibrations sit below 100 cm⁻¹: the two molecules rocking against each other. Treated as perfect springs they would distort the entropy, so ORCA already damped them with quasi-RRHO. They largely cancel between reactant and TS.'},
+{id:'num',name:'Numerical shortcuts (RI-J, grid, D4)',lo:0,hi:0.3,dir:'Either way',fix:'Spot-check one point with a finer grid and no RI.',fc:'hours',txt:'Well tested and tiny here.'},
+{id:'bo',name:'Born–Oppenheimer, no relativity',lo:0,hi:0.1,dir:'Negligible',fix:'None needed for C, H, N and O.',fc:'none',txt:'Nuclei are fixed while electrons adjust; only light elements are present.'},
+{id:'temp',name:'25 °C instead of 37 °C',lo:0,hi:0.05,dir:'Barrier 0.04 higher at 37 °C, yet the step runs about 1.3× faster',fix:'Done: thermochemistry recomputed at 310.15 K from the existing Hessians (thermo_at_T.py).',fc:'seconds (done)',txt:'ORCA used its default 298.15 K. Recomputed with ORCA’s own settings, reproducing its 25 °C terms to within 0.004 kcal/mol: at 37 °C ΔG‡ = +4.59 (was +4.55) and ΔG = +1.79 (was +1.78). Now ruled out as an error source.'}];
+
+/* ---------- rate calculator and profile (no 3D needed) ---------- */
+const err=$('#err');
+function rate(){const e=+err.value;$('#errv').textContent=e.toFixed(1);$('#f37').textContent=fmt(Math.exp(e/RT37))+'×';$('#f25').textContent=fmt(Math.exp(e/RT25))+'×'}
+err.addEventListener('input',rate);rate();
+const svg=$('#prof');
+function drawProf(){const w=svg.clientWidth||600,h=260;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+const L=[{n:'Reactant complex',g:0},{n:'Transition state',g:4.6},{n:'Product complex',g:1.8}];
+const y=g=>h-54-(g+0.5)/7*(h-100),bw=Math.min(130,w*.24),xs=[w*.15,w*.5,w*.85];let s='';
+for(let i=0;i<2;i++)s+=`<line x1="${xs[i]+bw/2}" y1="${y(L[i].g)}" x2="${xs[i+1]-bw/2}" y2="${y(L[i+1].g)}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+L.forEach((l,i)=>{const c=l.p?'var(--acc)':'var(--ink)';
+s+=`<line x1="${xs[i]-bw/2}" x2="${xs[i]+bw/2}" y1="${y(l.g)}" y2="${y(l.g)}" stroke="${c}" stroke-width="4"${l.p?' stroke-dasharray="9 5"':''}/>`;
+s+=`<text x="${xs[i]}" y="${y(l.g)-12}" text-anchor="middle" font-size="22" font-family="Spectral,Georgia,serif" fill="${c}">${l.g?'+'+l.g.toFixed(1):'0.0'}</text>`;
+s+=`<text x="${xs[i]}" y="${y(l.g)+24}" text-anchor="middle" font-size="13" fill="var(--sub)">${l.n}</text>`});
+svg.innerHTML=s}
+const roP=new ResizeObserver(drawProf);roP.observe(svg);
+
+/* ---------- 3D ---------- */
+if(!window.THREE||!THREE.OrbitControls){panel.innerHTML='<p>The 3D library did not load. Check your connection and reload.</p>';}
+else{
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
+const cv=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+let COL={};
+const mats=[];
+const mat=(role,o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({roughness:.55,metalness:0},o));m.userData.role=role;mats.push(m);return m};
+const lmat=(role,o={})=>{const m=new THREE.LineBasicMaterial(o);m.userData.role=role;mats.push(m);return m};
+function paint(){COL={ink:cv('--ink'),acc:cv('--acc'),mute:cv('--mute'),soft:cv('--soft')};mats.forEach(m=>m.color.set(COL[m.userData.role]));if(selMesh)selMesh.material.emissive.set(COL.acc)}
+
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+view.prepend(R.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(40,1,0.1,300);
+const ctl=new THREE.OrbitControls(cam,R.domElement);
+ctl.enableDamping=true;ctl.minDistance=3;ctl.maxDistance=70;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8fa0,0.85));
+const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(6,12,8);scene.add(sun);
+
+const G={},LB={},PK={};
+['methods','basis','workflow','assumptions'].forEach(k=>{G[k]=new THREE.Group();G[k].visible=false;scene.add(G[k]);LB[k]=[];PK[k]=[]});
+function lab(v,text,p,cls='',side='top'){const el=document.createElement('div');el.className='lab '+cls;el.textContent=text;el.style.display='none';labels.append(el);const o={el,p,side};LB[v].push(o);return o}
+const add=(v,mesh,pos)=>{if(pos)mesh.position.copy(pos);G[v].add(mesh);return mesh};
+function cyl(a,b,r,m){const d=b.clone().sub(a),len=d.length();const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,14),m);c.position.copy(a).add(b).multiplyScalar(.5);c.quaternion.setFromUnitVectors(V3(0,1,0),d.normalize());return c}
+
+/* methods ladder */
+const railM=mat('mute');
+[-3.2,3.2].forEach(x=>add('methods',cyl(V3(x,-.2,0),V3(x,11,0),.09,railM)));
+RUNGS.forEach(([y,t])=>{if(y>=2&&y<=10)add('methods',cyl(V3(-3.2,y,0),V3(3.2,y,0),.07,railM));lab('methods',t,V3(-3.5,y,0),'dim','left')});
+add('methods',new THREE.Mesh(new THREE.BoxGeometry(8,.12,4),mat('mute',{transparent:true,opacity:.35})),V3(0,-.06,0));
+add('methods',new THREE.Mesh(new THREE.BoxGeometry(6.4,.12,3.2),mat('acc',{transparent:true,opacity:.22})),V3(0,12.44,0));
+M.forEach(m=>{const s=.55+.17*(Math.log10(m.cost)+3.5);
+const mesh=add('methods',new THREE.Mesh(new THREE.BoxGeometry(s,s,s),mat(m.role)),V3(m.x,m.y+.08+s/2,0));
+mesh.userData.id=m.id;PK.methods.push(mesh);
+lab('methods',m.name+(m.you?' · this run':m.rec?' · recommended':''),V3(m.x,m.y+s+.3,0),'w '+(m.you?'you':m.rec?'rec':''))});
+
+/* basis view */
+const OX=1.92;
+const oM=mat('mute'),hM=mat('ink'),bondM=lmat('mute');
+add('basis',new THREE.Mesh(new THREE.SphereGeometry(.42,32,24),oM),V3(-OX,0,0));
+add('basis',new THREE.Mesh(new THREE.SphereGeometry(.42,32,24),oM),V3(OX,0,0));
+add('basis',new THREE.Mesh(new THREE.SphereGeometry(.2,24,16),hM),V3(0,0,0));
+add('basis',new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(-OX,0,0),V3(OX,0,0)]),bondM));
+lab('basis','Donor O22',V3(-OX,.55,0),'dim');lab('basis','Acceptor O52',V3(OX,.55,0),'dim');lab('basis','H39, mid-transfer',V3(0,-.35,0),'you','below');
+const fm={s:mat('mute',{transparent:true,opacity:.13,depthWrite:false}),p:mat('acc',{transparent:true,opacity:.2,depthWrite:false}),d:mat('ink',{transparent:true,opacity:.16,depthWrite:false}),f:mat('acc',{transparent:true,opacity:.32,depthWrite:false}),x:mat('acc',{transparent:true,opacity:.18,wireframe:true})};
+const fn=new THREE.Group();G.basis.add(fn);
+const fnLabs={s:lab('basis','',V3(0,0,0),''),p:lab('basis','',V3(0,0,0),'rec'),d:lab('basis','',V3(0,0,0),''),f:lab('basis','',V3(0,0,0),'rec'),x:lab('basis','',V3(0,0,0),'rec')};
+const sph=new THREE.SphereGeometry(1,28,20);
+function lobe(m,pos,len,wid,dir){const l=new THREE.Mesh(sph,m);l.scale.set(wid,len,wid);l.position.copy(pos);l.quaternion.setFromUnitVectors(V3(0,1,0),dir.clone().normalize());fn.add(l)}
+let curB='mtz';
+function buildBasis(id){curB=id;const b=B.find(x=>x.id===id);while(fn.children.length)fn.remove(fn.children[0]);
+for(let i=0;i<b.s;i++){const m=new THREE.Mesh(sph,fm.s);m.scale.setScalar(.42+.36*i);fn.add(m)}
+for(let i=0;i<b.p;i++){const L=.36+.2*i;[V3(1,0,0),V3(0,1,0),V3(0,0,1)].forEach(a=>[1,-1].forEach(sg=>lobe(fm.p,a.clone().multiplyScalar(L*sg),L*.95,L*.42,a)))}
+for(let i=0;i<b.d;i++){const L=.6+.28*i;for(let k=0;k<4;k++){const t=Math.PI/4+k*Math.PI/2;const a=V3(Math.cos(t),Math.sin(t),0);lobe(fm.d,a.clone().multiplyScalar(L),L*.6,L*.27,a);const c=V3(0,Math.sin(t),Math.cos(t));lobe(fm.d,c.clone().multiplyScalar(L),L*.6,L*.27,c)}}
+for(let i=0;i<b.f;i++){for(let k=0;k<6;k++){const t=k*Math.PI/3;const a=V3(Math.cos(t),0,Math.sin(t));lobe(fm.f,a.clone().multiplyScalar(1.15),.42,.2,a)}}
+if(b.dif){const m=new THREE.Mesh(new THREE.SphereGeometry(2.7,24,16),fm.x);fn.add(m)}
+const set=(k,n,word,p)=>{const o=fnLabs[k];o.on=n>0;o.el.textContent=n+' '+word;o.p=p};
+set('s',b.s,b.s>1?'s shells':'s shell',V3(0,-(.42+.36*(b.s-1))-.1,0));
+set('p',b.p,b.p>1?'p sets':'p set',V3(0,.36+.2*(b.p-1)*2+.55,0));
+set('d',b.d,b.d>1?'d sets':'d set',V3(-(.6+.28*(b.d-1))*.71-.3,(.6+.28*(b.d-1))*.71+.35,0));
+set('f',b.f,'f set',V3(1.45,0,0));
+set('x',b.dif,'diffuse',V3(0,2.85,0));fnLabs.x.el.textContent='diffuse functions';
+if(cur==='basis')panelBasis()}
+
+/* workflow */
+const WP={};
+W.forEach(w=>{const s=ST[w.st],prop=w.st==='proposed',q=w.st==='queued';
+const m=mat(s[1],{transparent:prop||q,opacity:prop?.5:q?.45:1,wireframe:prop});
+const geo=w.h?new THREE.CylinderGeometry(.72,.72,.95,32):new THREE.BoxGeometry(1.7,.75,1.15);
+const mesh=add('workflow',new THREE.Mesh(geo,m),V3(w.x,w.h?.475:.375,w.z));mesh.userData.id=w.id;PK.workflow.push(mesh);WP[w.id]=mesh;
+const up=w.z<0||(w.z===0&&!['opt','rst','tun'].includes(w.id));
+lab('workflow',w.name,up?V3(w.x,1.2,w.z-.2):V3(w.x,0,w.z+.75),'w '+(w.st==='running'?'rec':w.st==='queued'||prop?'dim':''),up?'top':'below')});
+const eM=lmat('mute');
+WE.forEach(([a,b])=>{const p=WP[a].position,q=WP[b].position;add('workflow',new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(p.x,.35,p.z),V3(q.x,.35,q.z)]),eM))});
+add('workflow',new THREE.Mesh(new THREE.BoxGeometry(25,.05,13),mat('mute',{transparent:true,opacity:.12})),V3(1.75,-.03,.9));
+
+/* assumptions tower */
+A.forEach((a,i)=>{const y=i*.62+.3,wh=.7+a.hi*1.25,wl=.7+a.lo*1.25;
+const outer=add('assumptions',new THREE.Mesh(new THREE.BoxGeometry(wh,.5,2.2),mat('acc',{transparent:true,opacity:.28})),V3(0,y,0));
+add('assumptions',new THREE.Mesh(new THREE.BoxGeometry(wl,.52,2.24),mat('ink')),V3(0,y,0));
+outer.userData.id=a.id;PK.assumptions.push(outer);
+lab('assumptions',`${a.name} · ${a.lo}–${a.hi}`,V3(wh/2+.25,y,0),i===0?'rec':'','right')});
+lab('assumptions','kcal/mol on the barrier: solid = low end, glass = high end',V3(0,-.35,1.3),'dim','below');
+
+/* ---------- panels ---------- */
+const tag=(t,c='')=>`<span class="tag ${c}">${t}</span>`;
+const sel={methods:'r2',workflow:'rst',assumptions:'xc'};
+function panelMethod(id){const m=M.find(x=>x.id===id);const cp=(Math.log10(m.cost)+4)/7*100;
+panel.innerHTML=`<p class="note">Each block sits on its Jacob’s-ladder rung. Bigger blocks cost more per energy. Click any block.</p>
+${m.you?tag('this run','ink'):''}${m.rec?tag('recommended next','acc'):''}<h3>${m.name}</h3>
+<dl><dt>Class</dt><dd>${m.cls}</dd>
+<dt>Available on</dt><dd>${m.where}</dd>
+<dt>Barrier error</dt><dd>${m.err}${m.errN?`<div class="bar" title="error"><i style="width:${m.errN/8*100}%"></i></div>`:''}</dd>
+<dt>Cost vs this run</dt><dd>${m.cost<.01?'under 1/100×':'~'+m.cost+'×'}, ${m.time}<div class="bar"><i style="width:${cp}%"></i></div></dd>
+<dt>Role here</dt><dd>${m.use}</dd></dl>
+<p class="verdict">${m.verdict}</p>`}
+function panelBasis(){const b=B.find(x=>x.id===curB);
+panel.innerHTML=`<p class="note">Functions drawn on the moving hydrogen only. Every atom gets its own set.</p>
+<div class="opts" role="group" aria-label="Basis set">${B.map(x=>`<button id="bs-${x.id}" data-basis="${x.id}" aria-pressed="${x.id===curB}">${x.name.replace('def2-','')}</button>`).join('')}</div>
+${b.you?tag('this run','ink'):''}${b.rec?tag('recommended for single points','acc'):''}<h3>${b.name}</h3>
+<dl><dt>On the moving H</dt><dd>${b.s}s ${b.p}p${b.d?' '+b.d+'d':''}${b.f?' '+b.f+'f':''}${b.dif?' + diffuse':''}${b.you?' (approximate)':''}</dd>
+<dt>Functions, 64 atoms</dt><dd>${b.n}</dd>
+<dt>DFT cost vs now</dt><dd>${b.cost}</dd></dl>
+<p>${b.note}</p>
+<p class="note">More s shells let the orbital grow or shrink. p, d and f sets let it bend toward a neighbour, which a half-formed O–H bond needs.</p>`}
+function panelWork(id){const w=W.find(x=>x.id===id),s=ST[w.st];
+panel.innerHTML=`<p class="note">Drums are Hessians; boxes are optimizations and path traces; wireframes are proposed next steps. Click any job.</p>
+${tag(s[0],w.st==='running'||w.st==='proposed'?'acc':w.st==='done'?'ink':'')}<h3>${w.name}</h3>
+<dl><dt>Kind</dt><dd>${w.h?'Hessian (frequency) job':w.st==='proposed'||w.an?'Analysis step':'Optimization or path trace'}</dd></dl>
+<p>${w.txt}</p>
+${id==='tsf'||id==='rf'?'<p class="note">Barrier = G(final TS) − G(reactant). Reaction energy = G(product) − G(reactant).</p>':''}`}
+function panelAss(id){const a=A.find(x=>x.id===id);
+panel.innerHTML=`<p class="note">Stacked from the biggest likely effect on the barrier (bottom) to the smallest. Click a slab.</p>
+<h3>${a.name}</h3>
+<dl><dt>Effect on barrier</dt><dd>${a.lo}–${a.hi} kcal/mol (rough)</dd>
+<dt>Direction</dt><dd>${a.dir}</dd>
+<dt>Rate error, high end</dt><dd>up to ${fmt(Math.exp(a.hi/RT37))}× at 37 °C</dd>
+<dt>Fix</dt><dd>${a.fix}</dd>
+<dt>Cost of the fix</dt><dd>${a.fc}</dd></dl>
+<p>${a.txt}</p>`}
+panel.addEventListener('click',e=>{const b=e.target.closest('[data-basis]');if(b){buildBasis(b.dataset.basis);const nb=$('#bs-'+b.dataset.basis);if(nb)nb.focus()}});
+
+/* ---------- selection ---------- */
+let selMesh=null;
+function select(v,id){if(selMesh){selMesh.material.emissive.set(0x000000)}
+selMesh=PK[v].find(m=>m.userData.id===id)||null;
+if(selMesh){selMesh.material.emissive.set(COL.acc);selMesh.material.emissiveIntensity=.45}
+sel[v]=id;
+({methods:panelMethod,workflow:panelWork,assumptions:panelAss})[v](id)}
+
+/* ---------- views ---------- */
+const CAM={methods:[V3(-.6,7,0),V3(.45,.3,1),9.4],basis:[V3(0,0,0),V3(.45,.35,1),2.9],workflow:[V3(1.75,0,.6),V3(0,1.1,.75),12.6],assumptions:[V3(3.4,2.7,0),V3(.3,.3,1),7.2]};
+let cur='';
+function show(v){if(!CAM[v])v='methods';if(v===cur)return;
+if(cur){G[cur].visible=false;LB[cur].forEach(o=>o.el.style.display='none')}
+cur=v;G[v].visible=true;
+document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+const [t,d,r]=CAM[v],h=Math.tan(THREE.MathUtils.degToRad(cam.fov/2));
+ctl.target.copy(t);cam.position.copy(t).add(d.clone().normalize().multiplyScalar(r/(h*Math.min(1,cam.aspect))));ctl.update();
+if(selMesh){selMesh.material.emissive.set(0x000000);selMesh=null}
+if(v==='basis'){buildBasis(curB);panelBasis()}else select(v,sel[v]);
+$('#hint').textContent=v==='basis'?'Drag to orbit · pick a basis set in the panel':'Drag to orbit · scroll or pinch to zoom · click an object'}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(location.hash==='#'+b.dataset.v)show(b.dataset.v);else location.hash=b.dataset.v}});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* picking */
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
+R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;down=null;
+const r=R.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+ray.setFromCamera(ptr,cam);const hit=ray.intersectObjects(PK[cur]||[])[0];if(hit)select(cur,hit.object.userData.id)});
+R.domElement.addEventListener('pointermove',e=>{if(e.buttons)return;const r=R.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);R.domElement.style.cursor=ray.intersectObjects(PK[cur]||[]).length?'pointer':'grab'});
+
+/* sizing, theme, loop */
+let W0=1,H0=1;
+const roV=new ResizeObserver(()=>{W0=view.clientWidth;H0=view.clientHeight;R.setSize(W0,H0,false);cam.aspect=W0/H0;cam.updateProjectionMatrix()});roV.observe(view);
+W0=view.clientWidth;H0=view.clientHeight;R.setSize(W0,H0,false);cam.aspect=W0/H0;cam.updateProjectionMatrix();
+paint();
+new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint);
+const tmp=new THREE.Vector3();
+function frame(t){ctl.update();
+const run=WP.rst;if(run)run.scale.setScalar(reduce?1:1+.07*Math.sin(t/300));
+R.render(scene,cam);
+LB[cur].forEach(o=>{if(o.on===false){o.el.style.display='none';return}tmp.copy(o.p).project(cam);
+if(tmp.z>1||Math.abs(tmp.x)>1.1||Math.abs(tmp.y)>1.1){o.el.style.display='none';return}
+o.el.style.display='';const x=(tmp.x+1)/2*W0,y=(1-tmp.y)/2*H0;
+const tr=o.side==='left'?'translate(-100%,-50%)':o.side==='right'?'translate(0,-50%)':o.side==='below'?'translate(-50%,0)':'translate(-50%,-100%)';
+o.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) ${tr}`});
+requestAnimationFrame(frame)}
+show(location.hash.slice(1)||'methods');
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>
