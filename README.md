@@ -18,10 +18,11 @@ All energies below are electronic, kcal/mol, single points on the r²SCAN-3c geo
 | r²SCAN-3c (original) | +6.8 | +1.5 | Geometry level |
 | ωB97M-V/def2-TZVPPD (ORCA) | **+15.6** | — | TS wavefunction stable at this basis; ΔG‡ ≈ +13.5 with r²SCAN-3c thermal terms |
 | ωB97M-V/def2-SVP (ORCA) | +15.7 | +2.0 | Basis barely matters (15.7 vs 15.6) |
+| ωB97M-V/def2-SVP, SMD water (ORCA) | +15.0 | +1.6 | Second solvent model; see [SMD check](data/hybrid_checks/smd/SMD_RESULTS.md) |
 | r²SCAN on the ROHF density | +14.7 | +1.7 | Density-corrected DFT |
 | r²SCAN on the ωB97M-V density | +12.4 | +1.8 | Density-corrected DFT |
 | SA-CASSCF(3,2)/QD-NEVPT2/def2-SVP | +9.9 | — | Minimal active space: a diagnostic, not a benchmark |
-| ωB97M-V/def2-TZVPPD (Rowan) | +21.6 | +1.4 | Higher because of Rowan's solvent model (below) |
+| ωB97M-V/def2-TZVPPD (Rowan) | +21.6 | +1.4 | Higher because of Rowan's solvent model (below): the outlier |
 
 **Exact-exchange ladder** (def2-SVP; TS spin shown as chlorogenic acid / dopamine):
 
@@ -36,15 +37,15 @@ All energies below are electronic, kcal/mol, single points on the r²SCAN-3c geo
 What the checks show:
 
 - **The low r²SCAN-3c barrier is mostly a density error.** Evaluating the *same* r²SCAN functional on a better-localized density (ROHF or ωB97M-V) raises the barrier from 6.4 to 12.4–14.7. In density-corrected-DFT terms, this reaction is density-sensitive. (r²SCAN on the UHF density gives 9.2, but UHF is badly spin-contaminated here, ⟨S²⟩ ≈ 2, and gives the wrong sign for the reaction energy, so it is not used.)
-- **The transition state really is a mixture of two electronic states.** One has the unpaired electron on chlorogenic acid, the other on dopamine. ωB97M-V finds both as separate stable solutions 0.3 kcal/mol apart. CASSCF puts them 0.31 eV apart with a 53 : 47 mixed ground state, and QD-NEVPT2 puts them 5.7 kcal/mol apart. So r²SCAN's shared spin at the TS is qualitatively right. Hybrids localize the spin on one ring, and that broken-symmetry picture misses the mixing energy, which tends to push their barriers too high. **Spin localization with more exact exchange is therefore not evidence of a better answer here.**
+- **The transition state really is a mixture of two electronic states.** One has the unpaired electron on chlorogenic acid, the other on dopamine. ωB97M-V finds both as separate stable solutions 0.3 kcal/mol apart in CPCM; in SMD water the order flips and they are 0.08 kcal/mol apart (53 : 47 at 37 °C), so at the DFT level the two are effectively tied. CASSCF puts them 0.31 eV apart with a 53 : 47 mixed ground state, and QD-NEVPT2 puts them 5.7 kcal/mol apart. So r²SCAN's shared spin at the TS is qualitatively right. Hybrids localize the spin on one ring, and that broken-symmetry picture misses the mixing energy, which tends to push their barriers too high. **Spin localization with more exact exchange is therefore not evidence of a better answer here.**
 - **No hysteresis.** Sweeping exact exchange up and down, each step starting from the last one's orbitals, gives the same solution at every rung. The spin moves onto chlorogenic acid gradually between 25% and 50% exact exchange.
 - **The charge shared between the two molecules is real.** At contact, about 0.3 e (Mulliken) to 0.5 e (Hirshfeld) is shared; moving dopamine 2 or 5 Å away restores exactly −1.00 on chlorogenic acid. r²SCAN and ωB97M-V agree to 0.01 e, so this is not a delocalization artifact.
-- **Rowan and ORCA differ only in the solvent model.** In gas phase (def2-SVP) they agree to 0.01 kcal/mol (14.80 vs 14.81). In water the barrier rises by 6.0 on Rowan but only 0.9 in ORCA. Implicit solvation therefore adds about ±5 kcal/mol of uncertainty, as much as the functional question.
+- **Rowan and ORCA differ only in the solvent model, and Rowan's is the outlier.** In gas phase (def2-SVP) they agree to 0.01 kcal/mol (14.80 vs 14.81). In water the barrier rises by 6.0 on Rowan, but only by 0.9 with ORCA's CPCM and 0.2 with ORCA's SMD (barrier +15.0; [SMD check](data/hybrid_checks/smd/SMD_RESULTS.md)). Two continuum models with different radii, one with SMD's non-electrostatic terms, agree within 0.8 kcal/mol, so continuum solvation probably adds about ±1 kcal/mol, not ±5. Explicit water at the donor and acceptor oxygens is still untested.
 - **Other checks:** quartet states are 60–68 kcal/mol higher, and every TS starting guess tried (fresh, r²SCAN-3c reactant, TS and product orbitals) converged to one of the two solutions above.
 
 **For screening other polyphenols and quinones:** r²SCAN-3c is fine for geometries and frequencies, but its barriers for these radical hydrogen transfers can be 6–9 kcal/mol too low. A cheap safeguard is to rescore hits with r²SCAN on an ROHF density (one extra single-iteration job per structure) or with ωB97M-V single points. A pathway can be chemically legitimate but kinetically uncompetitive, so compare rates with competing semiquinone reactions before drawing conclusions.
 
-**Still open:** a larger CASSCF active space (adding the O–H bonding and antibonding orbitals), DLPNO-CCSD(T) on a carefully chosen reference, re-optimized hybrid geometries, SMD or explicit-water solvation, and other conformers.
+**Still open:** a larger CASSCF active space (adding the O–H bonding and antibonding orbitals), DLPNO-CCSD(T) on a carefully chosen reference, re-optimized hybrid geometries, explicit-water solvation, and other conformers. (SMD water: done, see above.)
 
 ## Model
 
@@ -94,7 +95,7 @@ The original geometry-level numbers, relative to the reactant complex, kcal/mol.
 
 - **Temperature.** ORCA's default is 25 °C; brain temperature is about 37–38 °C. Recomputed at 310–311 K, the numbers move by at most 0.05 kcal/mol, so temperature is a negligible error source here.
 - **Functional.** Checked: see [Barrier re-check](#barrier-re-check-december-14). r²SCAN-3c's barrier is about 4–9 kcal/mol too low, mostly from density-driven delocalization error. The best estimate still spans about 6 kcal/mol, because hybrids and the minimal-active-space NEVPT2 bracket it from opposite sides.
-- **Solvent model.** Two CPCM implementations (ORCA and Rowan) differ by 5 kcal/mol on the barrier.
+- **Solvent model.** Two CPCM implementations (ORCA and Rowan) differ by 5 kcal/mol on the barrier; ORCA's SMD agrees with ORCA's CPCM to 0.8 kcal/mol, so Rowan's value looks like the outlier.
 - **Sign of ΔG.** +1.8 kcal/mol is small enough that a better method, explicit water or another conformer could flip it.
 - **Implicit solvent.** CPCM has no explicit hydrogen bonds to O22 or O52.
 - **One conformer, pre-associated complex.** The barrier is measured within the complex. It says nothing about encounter rates, concentrations or standard-state corrections.
@@ -126,7 +127,7 @@ All paths are under `data/`.
 
 - `index.html`: the 3D explorer. It loads Three.js r128 from jsDelivr, so it needs an internet connection.
 - `data/`: all ORCA inputs, outputs, geometries, trajectories and Hessians (about 75 MB).
-  - `data/hybrid_checks/`: the December 14 barrier re-check. `full/` holds the def2-TZVPPD runs; `ladder/`, `screen/`, `dc/`, `sep/` and `cas/` hold the def2-SVP exchange ladder, solution screen, density-corrected and Hartree–Fock jobs, separation tests and CASSCF/NEVPT2; `rowan/` holds the Rowan job records and results. `make_queue.py` writes every input and `analyze_solutions.py` produces `analysis_final.txt`. This covers the GFN2-xTB path stage (`data/xtb_path/`), the DFT optimizations, the TS search and restart, frequencies, IRCs and end points.
+  - `data/hybrid_checks/`: the December 14 barrier re-check. `full/` holds the def2-TZVPPD runs; `ladder/`, `screen/`, `dc/`, `sep/`, `cas/` and `smd/` hold the def2-SVP exchange ladder, solution screen, density-corrected and Hartree–Fock jobs, separation tests, CASSCF/NEVPT2 and the SMD water check; `rowan/` holds the Rowan job records and results. `make_queue.py` writes every input and `analyze_solutions.py` produces `analysis_final.txt`. This covers the GFN2-xTB path stage (`data/xtb_path/`), the DFT optimizations, the TS search and restart, frequencies, IRCs and end points.
   - `data/README.md` and `data/RESULTS.md` are the original working notes from the xTB stage, including the r²SCAN-3c spin-population analysis. They predate the finished DFT validation.
 - **Not included:**
   - wavefunctions (`*.gbw`, about 14 MB each);
