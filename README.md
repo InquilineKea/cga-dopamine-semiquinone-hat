@@ -5,6 +5,7 @@ Computational data for one elementary reaction: 5-O-caffeoylquinic acid (chlorog
 **These are computational model results, not measurements.** Read the [caveats](#caveats) before using the numbers.
 
 - **Interactive 3D explorer** of the methods, basis sets, jobs and assumptions: [`index.html`](index.html), served by GitHub Pages.
+- **Interactive workflow page:** the H moving along the IRC, the TS vibration, the barrier re-check and the workflow stages: [`workflow/`](workflow/) ([live](https://inquilinekea.github.io/cga-dopamine-semiquinone-hat/workflow/)).
 - **Write-ups:** [Update 01](https://nqo1.wordpress.com/2026/12/13/dopamine-detoxome-chlorogenic-acid-transition-state-melatonin-metabolites/) and [Update 02](https://nqo1.wordpress.com/2026/12/13/dopamine-detoxome-update-02-chlorogenic-acid-validated-hessians-restart-kit/) on the NQO1 Research Notebook.
 
 ## Barrier re-check (December 14)

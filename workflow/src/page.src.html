@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antioxidant reaction workflow</title>
+<meta name="claude:search" content="An interactive map of a computational chemistry workflow for one antioxidant reaction: chlorogenic acid giving a hydrogen atom to a dopamine semiquinone radical. Drag a slider to move the hydrogen along the computed reaction path in a rotatable 3D molecule. Energies and spin come from the hybrid functional ωB97M-V, with a switch back to the original r²SCAN-3c numbers. A ladder of functionals, density-corrected DFT and NEVPT2 put the barrier at about 10 to 16 kcal/mol. Below, the workflow is laid out as stages with status, a method comparison, a barrier breakdown, competing mechanisms and a donor screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120c09);--ink:light-dark(#1b130e,#f1ebe6);--sub:light-dark(#5d5149,#b5a89f);--line:light-dark(#e6ddd6,#2f241e);--soft:light-dark(#f6f1ed,#1c1410);--esp:#24160f;--esp2:#2f1e15;--hyd:#16c6ee;--hyd-ink:light-dark(#0a7f9c,#46d6f5);--rad:#ff5c8a;--rad-ink:light-dark(#c2185b,#ff7aa2);--ok:light-dark(#1f7a4d,#5fd39a);--warn:light-dark(#a35a00,#ffb357)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:500;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.2vw,48px)}
+h2{font-size:clamp(26px,3vw,36px);margin-bottom:8px}
+h3{font-size:19px;margin-bottom:6px;line-height:1.2}
+p{margin:0 0 12px;max-width:70ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--sub);font-size:17px}
+small,.note{font-size:13px;color:var(--sub)}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hyd);outline-offset:2px}
+/* stage */
+.stage{background:var(--esp);color:#f4ece6;padding-top:0}
+.stage .note{color:#c7b6aa}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;padding-top:clamp(24px,3vw,44px);padding-bottom:16px}
+.top p{color:#d8c9be;margin:10px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:0;border:1px solid #3b281e;border-radius:14px;overflow:hidden;background:var(--esp2)}
+#view{position:relative;height:clamp(360px,58vh,560px);background:radial-gradient(120% 90% at 30% 20%,#3a2519,#1a100b);touch-action:none}
+#view canvas{display:block;width:100%;height:100%;cursor:grab}
+#view canvas:active{cursor:grabbing}
+.tagl{position:absolute;font-size:13px;padding:3px 8px;border-radius:6px;background:rgba(18,10,7,.7);pointer-events:none;white-space:nowrap}
+#tg1{color:#ffd2c2;left:14px;top:12px}#tg2{color:#cfe0ea;right:14px;top:12px}
+.hint{position:absolute;left:14px;bottom:10px;font-size:13px;color:#bfa999;pointer-events:none}
+.read{padding:20px clamp(16px,2.2vw,26px);display:flex;flex-direction:column;gap:14px;border-left:1px solid #3b281e}
+.big{font:600 clamp(40px,5vw,60px)/1 "Space Grotesk",Inter,sans-serif;letter-spacing:-.01em}
+.big small{font-size:18px;color:#c7b6aa;margin-left:6px;font-weight:500}
+.lbl{font-size:13px;color:#c7b6aa;margin-bottom:4px}
+.dist{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:15px}
+.dist i{display:block;height:8px;border-radius:4px;background:#4a3428;position:relative;overflow:hidden}
+.dist i b{position:absolute;inset:0 auto 0 0;background:var(--hyd);border-radius:4px}
+.where{display:flex;gap:8px;flex-wrap:wrap}
+.where span{flex:1 1 7em;border-radius:8px;padding:8px 10px;background:#3a271d;font-size:14px;line-height:1.3}
+.where span b{display:block;font:600 20px/1.1 "Space Grotesk",sans-serif;color:var(--rad)}
+.state{font:500 15px/1.3 Inter,sans-serif;padding:6px 10px;border-radius:99px;background:#3a271d;align-self:flex-start}
+.state.ts{background:var(--hyd);color:#062530}
+.prof{grid-column:1/-1;border-top:1px solid #3b281e;padding:14px clamp(12px,2vw,22px) 16px}
+#svg{width:100%;height:220px;display:block;overflow:visible}
+.seg{display:flex;border:1px solid #6b5040;border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:#f4ece6;white-space:nowrap}
+.seg button[aria-pressed=true]{background:#f4ece6;color:#24160f;font-weight:600}
+.was{font-size:15px;color:#c7b6aa;margin-top:4px;min-height:1.5em}
+.bar.b3{grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.6em}
+.bar .nm small{display:block;font-size:12px;color:var(--sub);line-height:1.2}
+.pill{height:22px;border-radius:99px;background:light-dark(#d9e7ec,#2a4a55);position:relative;overflow:hidden;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.pill b{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--rad) 55%,transparent)}
+.pill span{position:relative}
+.bar .t i.band{position:absolute;top:-3px;bottom:-3px;background:color-mix(in srgb,var(--hyd) 16%,transparent);border-left:1px dashed var(--hyd);border-right:1px dashed var(--hyd)}
+.colhd{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.6em;gap:10px;font-size:12px;color:var(--sub);margin-top:14px;line-height:1.2}
+.spins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.sc{border-radius:12px;padding:16px;background:var(--bg);border:1px solid var(--line)}
+.sc .split{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:10px 0 8px;font-size:13px;font-weight:600}
+.sc .split span{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;white-space:nowrap}
+.sc .split .a{background:var(--rad);color:#3a0716}.sc .split .b{background:light-dark(#9fb0bd,#5d7383);color:#0c1a22}
+.sc p{font-size:15px;margin:0}
+.ctrl{display:flex;gap:12px;align-items:center;margin-top:8px}
+.ctrl button{background:#f4ece6;color:#24160f;border:0;min-width:96px;font-weight:600}
+.ctrl #vib{background:transparent;color:#f4ece6;border:1px solid #6b5040;white-space:nowrap}
+.ctrl #vib[aria-pressed=true]{background:#ffb357;color:#24160f;border-color:#ffb357}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#c7b6aa;margin-top:8px}
+.key i{display:inline-block;width:18px;height:0;border-top:2px solid #f4ece6;margin-right:6px;vertical-align:3px}
+.key i.par{border-top:2px dashed #ffb357}
+input[type=range]{flex:1;accent-color:var(--hyd);height:44px;font-size:16px}
+/* workflow */
+.steps{display:grid;gap:10px;margin-top:22px;counter-reset:s}
+.step{display:grid;grid-template-columns:2.4em minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.4fr) minmax(0,9.5em);gap:6px 18px;align-items:start;padding:14px 16px;border-radius:12px;background:var(--soft);position:relative}
+.step:before{counter-increment:s;content:counter(s);font:600 20px/1.6 "Space Grotesk",sans-serif;color:var(--sub)}
+.step p{margin:0;font-size:15px}
+.step .k{font-size:15px}
+.chip{justify-self:start;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.done{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.lim{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.next{background:var(--hyd);color:#062530}
+.todo{background:transparent;color:var(--sub);border:1px dashed var(--line)}
+.step.here{background:color-mix(in srgb,var(--hyd) 14%,var(--bg));outline:2px solid var(--hyd)}
+.here-tag{position:absolute;right:14px;top:-11px;background:var(--hyd);color:#062530;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px}
+/* bars */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:10px}
+.bars{display:grid;gap:10px;margin-top:14px}
+.bar{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
+.bar .t{height:30px;background:var(--soft);border-radius:6px;position:relative}
+.bar .t b{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--esp2);color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:flex-end;padding:0 8px;white-space:nowrap}
+:root .bar .t b{background:light-dark(#3b2619,#8a6650)}
+.bar .t b.h{background:var(--hyd);color:#062530}
+.bar .t b.neg{background:light-dark(#c9b6a8,#5a463a);color:var(--ink)}
+.bar .t.empty{background:repeating-linear-gradient(135deg,var(--soft) 0 8px,transparent 8px 14px);border:1px dashed var(--line);display:flex;align-items:center;padding-left:10px;font-size:14px;color:var(--sub)}
+.mech{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.mc{border-radius:12px;padding:16px;background:var(--soft)}
+.mc .chip{margin-bottom:10px;display:inline-block}
+.mc p{font-size:15px;margin-bottom:8px}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;margin-bottom:10px}
+.flow span{padding:3px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}
+.legend2{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--sub);margin-top:10px}
+.legend2 i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.dn{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr);gap:6px 12px;align-items:center;margin-top:14px;font-size:15px}
+.dn .pair{display:grid;gap:3px}
+.dn .pair div{height:14px;border-radius:4px;background:var(--soft);position:relative}
+.dn .pair b{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.dn .pair em{position:absolute;left:calc(var(--w) + 6px);top:-3px;font-style:normal;font-size:13px;color:var(--sub)}
+pre{background:var(--soft);border-radius:10px;padding:14px;font-size:14px;line-height:1.45;overflow-x:auto;margin:10px 0}
+.copyrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cav{columns:2 22em;column-gap:40px;font-size:15px;margin-top:10px;padding-left:18px}
+.cav li{margin-bottom:8px;break-inside:avoid}
+footer{border-top:1px solid var(--line)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.read{border-left:0;border-top:1px solid #3b281e}.two,.mech,.spins{grid-template-columns:minmax(0,1fr)}.step{grid-template-columns:2em minmax(0,1fr)}.step>*:not(:first-child){grid-column:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="band stage">
+<div class="wrap">
+ <div class="top">
+  <div>
+   <h1>Better methods put chlorogenic acid's H-transfer barrier at about 10–16 kcal/mol, not 6.8</h1>
+   <p>Drag the slider to move H39 from O22 on 5-CQA to O52 on the protonated dopamine o-semiquinone, along your r²SCAN-3c reaction path (IRC). Energies and spin come from ωB97M-V single points, the top of that range; switch to r²SCAN-3c for the original numbers.</p>
+  </div>
+  <div class="seg" role="group" aria-label="Method for energies and spin"><button id="mh" type="button" aria-pressed="true">ωB97M-V (hybrid)</button><button id="mr" type="button" aria-pressed="false">r²SCAN-3c (original)</button></div>
+ </div>
+ <div class="grid">
+  <div id="view"><canvas id="cv" aria-label="3D model of the 64-atom complex; drag to rotate"></canvas>
+   <span class="tagl" id="tg1">5-CQA (donor)</span><span class="tagl" id="tg2">dopamine semiquinone (acceptor)</span>
+   <span class="hint">Drag to rotate · pinch or Ctrl+scroll to zoom · double-click to reset</span>
+  </div>
+  <div class="read">
+   <span class="state" id="st">Reactant complex</span>
+   <div><div class="lbl" id="enlbl">Electronic energy vs reactant</div><div class="big" id="en">0.0<small>kcal/mol</small></div><div class="was" id="was"></div></div>
+   <div class="dist">
+    <span>O22–H</span><i><b id="b1"></b></i><span id="d1">0.98 Å</span>
+    <span>H–O52</span><i><b id="b2"></b></i><span id="d2">1.75 Å</span>
+   </div>
+   <div><div class="lbl" id="splbl">Where the unpaired electron sits (Mulliken spin, nearest computed point)</div>
+    <div class="where"><span>on 5-CQA<b id="s1">0.00</b></span><span>on semiquinone<b id="s2">1.00</b></span></div></div>
+   <p class="note" style="margin:0" id="spnote"></p>
+  </div>
+  <div class="prof">
+   <svg id="svg" role="img" aria-label="Energy along the reaction path"></svg>
+   <div class="ctrl"><button id="play" type="button">Play</button><button id="vib" type="button" aria-pressed="false">Vibrate TS mode</button><input id="sl" type="range" min="0" max="1" value="0" step="1" aria-label="Position along the reaction path"></div>
+   <div class="key" id="key"></div>
+   <div class="note">x axis: O22–H minus H–O52 distance (Å); negative = H still on 5-CQA. The last frame on each side is the re-optimized IRC end point, which is why the curve steps down at both ends.</div>
+   <div class="note" style="margin-top:6px;max-width:none" id="profnote"></div>
+  </div>
+ </div>
+</div>
+</section>
+
+<section class="band" id="workflow">
+<div class="wrap">
+ <h2>The barrier re-check is done: higher than r²SCAN-3c, not yet pinned down</h2>
+ <p class="lede">Eleven stages from screening to mechanism; six are done. Hybrid, density-corrected and NEVPT2 single points move the barrier from 6.8 to about 10–16 kcal/mol. Hybrids sit at the top of that range and minimal-active-space NEVPT2 near the bottom, so a coupled-cluster or larger multireference reference is what settles it.</p>
+ <div class="steps" id="steps"></div>
+</div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+<div class="wrap">
+ <h2>The barrier climbs with exact exchange; the other checks land in between</h2>
+ <p class="lede">Same three r²SCAN-3c geometries throughout. The reaction energy hardly moves. The barrier rises from 6.4 (r²SCAN) to 15.7 (ωB97M-V), while density-corrected DFT and NEVPT2 land lower, so the best estimate is a range: about +10 to +16 kcal/mol.</p>
+ <div class="two">
+  <div>
+   <h3>Electronic barrier ΔE‡ by method</h3>
+   <p class="note">kcal/mol vs each method's own reactant, CPCM water, def2-SVP unless marked. The shaded band is the best-estimate range.</p>
+   <div class="colhd"><span></span><span></span><span>TS spin on 5-CQA</span></div>
+   <div class="bars" id="ladder" style="margin-top:6px"></div>
+   <p class="note" style="margin-top:12px" id="ladnote"></p>
+  </div>
+  <div>
+   <h3>From electronic barrier to free-energy barrier (25 °C)</h3>
+   <p class="note">kcal/mol, top of the range: ωB97M-V/def2-TZVPPD energy plus r²SCAN-3c zero-point, thermal and entropy terms, the usual composite shortcut.</p>
+   <div class="bars" id="fall"></div>
+   <p class="note" style="margin-top:12px" id="fallnote"></p>
+  </div>
+ </div>
+ <div class="spins" id="spins"></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+ <h2>Only one of three antioxidant mechanisms has been computed</h2>
+ <p class="lede">A catechol can quench a radical in one step (HAT), or in two steps that take the proton and electron apart. With HAT now at roughly 8–13.5 kcal/mol in free energy, the two-step routes matter more.</p>
+ <div class="mech" id="mech"></div>
+</div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+<div class="wrap">
+ <div class="two">
+  <div>
+   <h2>Which donor to run next</h2>
+   <p>Your Rowan xTB scans pulled each donor's catechol H toward the semiquinone oxygen (1.8 → 0.98 Å). Bars show the highest point of each scan above its start. Scan maxima are not transition-state barriers. 5-CQA's protonated-acceptor scan read 4.6 here; the refined xTB saddle gave 5.7.</p>
+   <div class="legend2"><span><i style="background:var(--hyd)"></i>protonated semiquinone (the pH 7.4 case modeled)</span><span><i style="background:light-dark(#8a6650,#8a6650)"></i>neutral semiquinone</span></div>
+   <div class="dn" id="donors"></div>
+   <p class="note" style="margin-top:14px">GFN2-xTB constrained scans, 7–10 points each. EGCG to the protonated acceptor kept rising to the end of the scan (9.4 = end point).</p>
+  </div>
+  <div>
+   <h2>Stage 7, ready to paste</h2>
+   <p>A gas-phase DLPNO-CCSD(T) single point on each geometry in <code>wb97mv_local</code>: <code>reactant.xyz</code>, <code>ts.xyz</code> and <code>product.xyz</code>. Add the ωB97M-V solvation shift (+0.9 kcal/mol on the barrier, CPCM minus gas in def2-SVP) and compare with 15.6. Check the T1 diagnostic.</p>
+   <div class="copyrow"><button id="cp" type="button">Copy input</button><span class="note" id="cpm" aria-live="polite"></span></div>
+<pre id="inp">! UHF DLPNO-CCSD(T) def2-TZVP def2-TZVP/C def2/J RIJCOSX TightPNO TightSCF
+%pal nprocs 12 end
+%maxcore 4000
+%scf MaxIter 300 end
+* xyzfile 0 2 ts.xyz</pre>
+   <p class="note">Template, not yet run. Expect hours per geometry on 12 cores and heavy memory use, so plan it around other jobs.</p>
+  </div>
+ </div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+ <h2>Read these before quoting a number</h2>
+ <ul class="cav">
+  <li>All values are computational model results for one 64-atom pre-associated complex in one conformer, not measurements.</li>
+  <li>r²SCAN-3c's barrier is too low, mostly from a density error. The best estimate is a range, about +10 to +16 kcal/mol: hybrids may overshoot because their localized spin misses the two-state mixing, and the minimal-active-space NEVPT2 (+9.9) is a diagnostic, not a benchmark.</li>
+  <li>Every hybrid energy is a single point on an r²SCAN-3c geometry. The ωB97M-V saddle could sit at a different geometry and a somewhat different energy.</li>
+  <li>The def2-TZVPPD runs cover the reactant and TS only. The hybrid reaction energy (+2.0) and the product end of the profile are def2-SVP.</li>
+  <li>ΔG = +2.3 kcal/mol (hybrid) is small enough that a better method, explicit water or another conformer could flip its sign.</li>
+  <li>CPCM water has no explicit hydrogen bonds to O22 or O52. Protonation states were chosen for about pH 7.4; other microstates were not computed.</li>
+  <li>The barrier is inside the complex. It says nothing about encounter rates or concentrations, and one low barrier does not show neuroprotection. Nothing here is a supplementation recommendation.</li>
+  <li>The vibrating TS mode, the curvature parabola and all zero-point, thermal and entropy terms come from r²SCAN-3c Hessians. The mode's shape should hold in any method; its −1391 cm⁻¹ and the barrier width probably do not, since a hybrid usually gives a taller, narrower top.</li>
+  <li>Path energies here use the IRC's own re-optimized end points (TS +6.78, product +1.50); the README's independent minima give +6.77 and +1.52.</li>
+ </ul>
+ <p class="note" style="margin-top:18px">Sources: ORCA 6.1.1 r²SCAN-3c/CPCM(Water) IRC, TS and end-point outputs; ORCA 6.1.1 ωB97M-V (def2-TZVPPD and def2-SVP, CPCM and SMD), functional-ladder, density-corrected, gas-phase and CASSCF/NEVPT2 single points, December 2026; GFN2-xTB/ALPB path; Rowan screening runs (pKa, redox, HAT scans), April 2026. Analysis prepared with AI assistance; not peer-reviewed.</p>
+</div>
+</footer>
+
+<script id="irc" type="application/json">/*DATA*/</script>
+<script id="hyb" type="application/json">/*HYB*/</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('irc').textContent);
+const HY = JSON.parse(document.getElementById('hyb').textContent);
+let mode = 'hyb';
+const N = D.el.length, F = D.frames, TS = D.ts;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- workflow ---------- */
+const steps = [
+ ['Screen the pair', 'Rowan: pKa, redox, Fukui, HAT scans for 4 donors × 2 acceptor states.', '5-CQA carboxylate → protonated semiquinone picked as the pH 7.4 case.', 'done'],
+ ['xTB reaction path', 'ORCA GFN2-xTB/ALPB saddle, NEB-TS check, IRC both ways.', 'ΔE‡ 5.69, ΔE +0.78 kcal/mol; one imaginary mode −1421 cm⁻¹; NEB-TS agrees within 0.003 kcal/mol.', 'done'],
+ ['DFT geometries', 'r²SCAN-3c/CPCM optimizations of reactant, product and TS.', 'TS converged in 24 cycles from an exact DFT Hessian, after 70 cycles failed from an xTB Hessian.', 'done'],
+ ['Frequencies and IRC', 'Hessians at all three points; IRC forward and backward.', 'One imaginary mode, −1391 cm⁻¹. IRC ends re-optimize to the minima within 0.01 and 0.03 kcal/mol.', 'done'],
+ ['Thermochemistry', 'Quasi-RRHO at 25 and 37 °C from the r²SCAN-3c Hessians, reused for the better energies.', 'ΔG‡ about +8 to +13.5 kcal/mol at 37 °C across the barrier range; ΔG about +2. r²SCAN-3c alone: +4.6 / +1.8.', 'lim'],
+ ['Barrier re-check', 'ωB97M-V/def2-TZVPPD, an eight-functional ladder, density-corrected DFT, SMD water and CASSCF(3,2)/NEVPT2.', `ωB97M-V +${HY.big.b.toFixed(1)} (SMD +15.0); r²SCAN on better densities +12.4 to +14.7; NEVPT2 +9.9. Best estimate about +10 to +16 (was 6.8).`, 'done'],
+ ['Reference method', 'DLPNO-CCSD(T) on a carefully chosen reference, or CASSCF with a larger active space.', 'Decides between the hybrids (about 16) and NEVPT2 (about 10). Input below.', 'next'],
+ ['Hybrid path', 'ωB97M-V single points along the 52 IRC frames, or a hybrid TS re-optimization.', 'Tests whether the r²SCAN-3c TS is still the top of the path with a hybrid.', 'todo'],
+ ['Environment', 'Explicit waters at O22 and O52, other conformers, other protonation microstates.', 'Decides whether ΔG keeps its sign.', 'todo'],
+ ['Tunneling', 'Wigner done on the r²SCAN-3c mode (about 2.7× at 37 °C).', 'Crossover ≈ 319 K puts Wigner outside its range, and a taller hybrid barrier usually means more tunneling. Needs a hybrid Hessian or an Eckart fit.', 'lim'],
+ ['Competing mechanisms', 'SPLET and SET-PT, below.', 'Not computed. Screening hints only.', 'todo']
+];
+const chipTxt = {done:'Done', lim:'Done, method-limited', next:'Next', todo:'Not started'};
+$('steps').innerHTML = steps.map(s => `<div class="step${s[3]==='next'?' here':''}">${s[3]==='next'?'<span class="here-tag">You are here</span>':''}<h3>${s[0]}</h3><p>${s[1]}</p><p class="k">${s[2]}</p><span class="chip ${s[3]}">${chipTxt[s[3]]}</span></div>`).join('');
+
+/* ---------- bars ---------- */
+const hfLab = h => h === 'range-separated' ? 'range-separated hybrid' : h + ' exact exchange';
+const lad = [['GFN2-xTB', 'semi-empirical, ALPB', 5.69, null, 'neg'], ['r²SCAN-3c', 'original method', 6.77, 0.48, 'neg'],
+ ...[...HY.ladder].sort((a, b) => a.b - b.b).map(r => [r.name, hfLab(r.hf), r.b, r.cga, '']),
+ ['ωB97M-V', 'def2-TZVPPD, best basis', HY.big.b, HY.big.cga, 'h'], ['ωB97M-V', 'SMD water instead of CPCM', 15.0, null, ''],
+ ['r²SCAN, ROHF density', 'density-corrected DFT', 14.7, null, 'neg'], ['r²SCAN, ωB97M-V density', 'density-corrected DFT', 12.4, null, 'neg'],
+ ['NEVPT2', 'CASSCF(3,2), minimal active space', 9.9, null, 'neg'], ['DLPNO-CCSD(T)', 'stage 7', null, null, 'not run yet']];
+const lmax = 18;
+$('ladder').style.position = 'relative';
+$('ladder').innerHTML = lad.map(r => `<div class="bar b3"><span class="nm">${esc(r[0])}<small>${esc(r[1])}</small></span>${r[2]==null?`<div class="t empty">${r[4]}</div><span></span>`:`<div class="t"><i class="band" style="left:${10/lmax*100}%;width:${6/lmax*100}%"></i><b class="${r[4]}" style="left:0;width:${r[2]/lmax*100}%">+${r[2].toFixed(1)}</b></div>${r[3]==null?'<span></span>':`<div class="pill" title="Mulliken spin on 5-CQA at the TS"><b style="width:${Math.max(0,r[3])*100}%"></b><span>${r[3].toFixed(2)}</span></div>`}`}</div>`).join('');
+const dcs = HY.dc.map(d => `${d.name.replace('r²SCAN on ', '')} ${d.b.toFixed(1)}`).join(', ');
+$('ladnote').textContent = `Gas-phase ωB97M-V/def2-SVP: ${HY.gas.toFixed(1)}, so continuum water adds about 1. r²SCAN on the UHF density gives 9.2 but UHF is badly spin-contaminated, so it is left out. Rowan's ωB97M-V/def2-TZVPPD gave 21.6, high because of its solvent model. OrbMol (machine learning, gas) gave 14.1.`;
+const eB = HY.big.b, zpe = 2.80, th = 0.56, ent = 1.14, fm = 16;
+const fall = [['Electronic ΔE‡', 0, eB, 'h'], ['Zero-point energy lost', eB - zpe, eB, 'neg', '−2.8'], ['Thermal vibration', eB - zpe - th, eB - zpe, 'neg', '−0.6'], ['Enthalpy ΔH‡', 0, eB - zpe - th], ['Entropy cost', eB - zpe - th, eB - zpe - th + ent, 'neg', '+1.1'], ['Free energy ΔG‡', 0, HY.dG298, 'h']];
+$('fall').innerHTML = fall.map(r => `<div class="bar"><span>${r[0]}</span><div class="t"><b class="${r[3]||''}" style="left:${r[1]/fm*100}%;width:${(r[2]-r[1])/fm*100}%">${r[4]||'+'+r[2].toFixed(1)}</b></div></div>`).join('');
+const sci = v => { const e = Math.floor(Math.log10(v)); return `${(v/10**e).toFixed(0)}×10<sup>${e}</sup>`; };
+$('fallnote').innerHTML = `At 37 °C: ΔG‡ ≈ +${HY.dG310.toFixed(1)} here, and about +8 at the bottom of the range. Inside a pre-formed complex that is still fast: roughly 0.5 ms to tens of ns per transfer by transition-state theory at 37 °C, before tunneling, against under a nanosecond from r²SCAN-3c alone. Reaction free energy ΔG ≈ +2 (r²SCAN-3c: +1.8).`;
+const spc = [['r²SCAN-3c', 'shared', 0.48, 0.53, 'Splits the electron about 50/50 at the TS. Its barrier is too low, but the sharing itself is qualitatively right: CASSCF finds a 53 : 47 mix of two states here.'],
+ ['ωB97M-V', 'on 5-CQA', HY.big.cga, HY.big.da, 'Hybrids with about 50% exact exchange or more put the electron on one ring. That broken-symmetry picture misses the mixing energy, which tends to push their barriers too high.'],
+ ['ωB97M-V, second solution', `on dopamine, +${HY.two.gap.toFixed(1)} kcal/mol`, HY.two.alt_cga, HY.two.alt_da, `The other ring's state sits only ${HY.two.gap.toFixed(1)} kcal/mol higher in CPCM, and 0.08 lower in SMD water: at the DFT level the two are effectively tied.`]];
+$('spins').innerHTML = spc.map(s => `<div class="sc"><h3>${esc(s[0])}</h3><div class="note">Spin at the TS: ${esc(s[1])}</div><div class="split"><span class="a" style="flex:${Math.max(.02,s[2])}">${s[2]>.15?'5-CQA '+s[2].toFixed(2):''}</span><span class="b" style="flex:${Math.max(.02,s[3])}">${s[3]>.15?'dopamine '+s[3].toFixed(2):''}</span></div><p>${esc(s[4])}</p></div>`).join('');
+
+/* ---------- mechanisms ---------- */
+const mech = [
+ ['HAT, one step', 'done', 'Computed', ['ArOH', '+ SQ•', '→ ArO•', '+ SQH'], `H moves as an atom through one TS, which mixes two electronic states. Best estimate: ΔE‡ about +10 to +16 (ωB97M-V +${HY.big.b.toFixed(1)}, NEVPT2 +9.9), ΔG‡ about +8 to +13.5 at 37 °C, ΔG about +2 kcal/mol. r²SCAN-3c had ΔG‡ +4.6.`],
+ ['SPLET, proton first', 'todo', 'Not computed', ['ArOH', '→ ArO⁻', '→ ArO•'], 'Matters if 5-CQA\'s catechol is partly deprotonated at pH 7.4. Rowan\'s ML pKa gave 6.75–7.78 to every OH, including quinic-acid alcohols that should be far less acidic, so it cannot settle the phenolate fraction. Phenolates oxidize more easily in the screen (0.39 and 0.17 V vs 0.68 V for the carboxylate). Needs a proper pKa calculation.'],
+ ['SET-PT, electron first', 'todo', 'Not computed', ['ArOH', '→ ArOH•⁺', '→ ArO•'], 'Rowan rapid redox (acetonitrile): 5-CQA carboxylate oxidation 0.68 V, protonated semiquinone reduction −0.06 V. On those screening numbers the electron step is uphill by about 0.74 V, so this route looks least likely.']
+];
+$('mech').innerHTML = mech.map(m => `<div class="mc"><span class="chip ${m[1]}">${m[2]}</span><h3>${m[0]}</h3><div class="flow">${m[3].map(x => `<span>${x}</span>`).join('')}</div><p>${m[4]}</p></div>`).join('');
+
+/* ---------- donors ---------- */
+const dn = [['5-CQA', 4.62, 2.64], ['Gallic acid', 1.79, 4.57], ['EGC', 2.91, 4.62], ['EGCG', 9.40, 5.07]];
+const dmax = 11;
+$('donors').innerHTML = dn.map(d => `<span>${d[0]}</span><div class="pair"><div><b style="width:${d[1]/dmax*100}%;background:var(--hyd)"></b><em style="--w:${d[1]/dmax*100}%">${d[1].toFixed(1)}</em></div><div><b style="width:${d[2]/dmax*100}%;background:#8a6650"></b><em style="--w:${d[2]/dmax*100}%">${d[2].toFixed(1)}</em></div></div>`).join('');
+
+$('cp').addEventListener('click', async () => {
+ try { await navigator.clipboard.writeText($('inp').textContent); $('cpm').textContent = 'Copied.'; }
+ catch (e) { $('cpm').textContent = 'Copy was blocked; select the text instead.'; }
+});
+
+/* ---------- molecule ---------- */
+const COL = {C:'#c9a07a', H:'#e9e4df', O:'#ff5a45', N:'#5b86ff'};
+const COL_SQ_C = '#9fb0bd';
+const RAD = {H:.31, C:.76, N:.71, O:.66};
+const iD = 21, iH = 38, iA = 51; // O22, H39, O52 (0-based)
+const cv = $('cv'), ctx = cv.getContext('2d');
+let R, zoom = 1, cur = 0, W = 0, H = 0, dpr = 1, vibOn = false, vph = 0, vraf = 0;
+const MODE = D.mode, VAMP = 0.32; // max atom displacement shown, Å
+function vibFrame(){ const x0 = F[TS].x, a = VAMP*Math.sin(vph), out = new Float32Array(N*3); for (let i=0;i<N*3;i++) out[i] = x0[i] + a*MODE[i]; return out; }
+function rotInit(){
+ const x = F[TS].x, o = [0,1,2].map(k => (x[iD*3+k]+x[iA*3+k])/2);
+ let u = [0,1,2].map(k => x[iA*3+k]-x[iD*3+k]); const nu = Math.hypot(...u); u = u.map(v => v/nu);
+ const C = [0,0,0,0,0,0,0,0,0];
+ for (let i=0;i<N;i++){ let d=[0,1,2].map(k=>x[i*3+k]-o[k]); const t=d[0]*u[0]+d[1]*u[1]+d[2]*u[2]; d=d.map((v,k)=>v-t*u[k]); for(let a=0;a<3;a++)for(let b=0;b<3;b++)C[a*3+b]+=d[a]*d[b]; }
+ let v=[0.3,1,0.2]; for (let it=0;it<60;it++){ v=[0,1,2].map(a=>C[a*3]*v[0]+C[a*3+1]*v[1]+C[a*3+2]*v[2]); const t=v[0]*u[0]+v[1]*u[1]+v[2]*u[2]; v=v.map((q,k)=>q-t*u[k]); const n=Math.hypot(...v); v=v.map(q=>q/n); }
+ const w = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+ return [...u, ...v, ...w];
+}
+function rx(a){const c=Math.cos(a),s=Math.sin(a);return [1,0,0,0,c,-s,0,s,c];}
+function ry(a){const c=Math.cos(a),s=Math.sin(a);return [c,0,s,0,1,0,-s,0,c];}
+function mul(a,b){const r=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)r[i*3+j]=a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j];return r;}
+R = rotInit();
+let span = 0; for (const f of [F[0], F[TS], F[F.length-1]]) for (let i=0;i<N;i++) span = Math.max(span, Math.hypot(f.x[i*3], f.x[i*3+1], f.x[i*3+2]));
+function size(){ const r = cv.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio||1); W = r.width; H = r.height; cv.width = W*dpr; cv.height = H*dpr; draw(); }
+function frameAt(t){ // t fractional index
+ const a = Math.floor(t), b = Math.min(F.length-1, a+1), u = t-a, xa = F[a].x, xb = F[b].x, out = new Float32Array(N*3);
+ for (let i=0;i<N*3;i++) out[i] = xa[i]+(xb[i]-xa[i])*u; return out;
+}
+function bonds(x){ const b=[]; for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){ const dx=x[i*3]-x[j*3],dy=x[i*3+1]-x[j*3+1],dz=x[i*3+2]-x[j*3+2],d=Math.hypot(dx,dy,dz),lim=1.18*(RAD[D.el[i]]+RAD[D.el[j]]); if(d<lim) b.push([i,j]); } return b; }
+const HSP = {R:{cqa:HY.spinR, sq:1-HY.spinR}, TS:{cqa:HY.big.cga, sq:HY.big.da}, P:{cqa:HY.spinP, sq:1-HY.spinP}};
+function spinAt(n){ return mode === 'hyb' ? HSP[n] : D.spin[n]; }
+function nearest(t){ const f = F[Math.round(t)], q = f.d1 - f.d2; return q < -0.25 ? 'R' : q > 0.25 ? 'P' : 'TS'; }
+function draw(){
+ if (!W) return;
+ const x = vibOn ? vibFrame() : frameAt(cur), s = Math.min(W,H)/(1.85*span+2)*zoom*(vibOn?2.4:1);
+ let cx = W/2, cy = H/2+26;
+ if (vibOn) { const h = F[TS].x.slice(iH*3, iH*3+3); cx = W/2 - (R[0]*h[0]+R[1]*h[1]+R[2]*h[2])*s; cy = H/2 + (R[3]*h[0]+R[4]*h[1]+R[5]*h[2])*s; }
+ ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+ const P = []; for(let i=0;i<N;i++){ const a=x[i*3],b=x[i*3+1],c=x[i*3+2]; P.push([cx+(R[0]*a+R[1]*b+R[2]*c)*s, cy-(R[3]*a+R[4]*b+R[5]*c)*s, R[6]*a+R[7]*b+R[8]*c]); }
+ // radical halos
+ const sp = spinAt(nearest(cur));
+ for (const [i, w] of [[iD, sp.cqa], [iA, sp.sq]]) { if (w < .05) continue; const p=P[i], rr=s*2.4*Math.sqrt(w); const g=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],rr); g.addColorStop(0,'rgba(255,92,138,.55)'); g.addColorStop(1,'rgba(255,92,138,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p[0],p[1],rr,0,7); ctx.fill(); }
+ const items = [];
+ for (const [i,j] of bonds(x)) items.push({z:(P[i][2]+P[j][2])/2-0.01, b:[i,j]});
+ for (let i=0;i<N;i++) items.push({z:P[i][2], a:i});
+ items.sort((m,n)=>m.z-n.z);
+ for (const it of items) {
+  if (it.b) { const [i,j]=it.b, h=(i===iH||j===iH); ctx.strokeStyle = h ? '#16c6ee' : 'rgba(225,205,190,.75)'; ctx.lineWidth = Math.max(2, s*(h?.2:.15)); ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(P[i][0],P[i][1]); ctx.lineTo(P[j][0],P[j][1]); ctx.stroke(); continue; }
+  const i = it.a, e = D.el[i], p = P[i], fog = 0.75 + 0.25*Math.max(-1, Math.min(1, p[2]/span));
+  const r = s*(e==='H'?(i===iH?.42:.24):.36);
+  const base = i===iH ? '#16c6ee' : (e==='C' && i>=42 ? COL_SQ_C : COL[e] || '#ccc');
+  const g = ctx.createRadialGradient(p[0]-r*.35,p[1]-r*.35,r*.1,p[0],p[1],r);
+  g.addColorStop(0,'#fff'); g.addColorStop(.35, base); g.addColorStop(1, shade(base, .45));
+  ctx.globalAlpha = fog; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p[0],p[1],r,0,7); ctx.fill(); ctx.globalAlpha = 1;
+ }
+ // mode arrows: where each atom moves in the + half of the vibration (toward the product)
+ if (vibOn) { ctx.strokeStyle = '#ffb357'; ctx.fillStyle = '#ffb357'; ctx.lineWidth = 2.5;
+  for (let i=0;i<N;i++){ const m=[MODE[i*3],MODE[i*3+1],MODE[i*3+2]], L=Math.hypot(...m); if (L < .12) continue;
+   const k = 1.1*s, dx = (R[0]*m[0]+R[1]*m[1]+R[2]*m[2])*k, dy = -(R[3]*m[0]+R[4]*m[1]+R[5]*m[2])*k, p = P[i], q = [p[0]+dx, p[1]+dy], al = Math.hypot(dx,dy); if (al < 6) continue;
+   const ux = dx/al, uy = dy/al, hs = Math.min(9, al*.45);
+   ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0]-ux*hs*.6,q[1]-uy*hs*.6); ctx.stroke();
+   ctx.beginPath(); ctx.moveTo(q[0],q[1]); ctx.lineTo(q[0]-ux*hs-uy*hs*.6,q[1]-uy*hs+ux*hs*.6); ctx.lineTo(q[0]-ux*hs+uy*hs*.6,q[1]-uy*hs-ux*hs*.6); ctx.closePath(); ctx.fill(); } }
+ // O...H...O guide and labels
+ ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(22,198,238,.6)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(P[iD][0],P[iD][1]); ctx.lineTo(P[iA][0],P[iA][1]); ctx.stroke(); ctx.setLineDash([]);
+ ctx.font = '600 13px Inter, sans-serif';
+ lab(P[iD], 'O22', '#ffd2c2', -1); lab(P[iA], 'O52', '#cfe0ea', 1); lab(P[iH], 'H39', '#16c6ee', 0, 1);
+}
+function lab(p, t, c, side, below){ const w = ctx.measureText(t).width+10, x = p[0] + (side<0?-w-12:side>0?12:-w/2), y = p[1] + (below?16:-10); ctx.fillStyle='rgba(18,10,7,.8)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x,y,w,20,5) : ctx.rect(x,y,w,20); ctx.fill(); ctx.fillStyle=c; ctx.fillText(t, x+5, y+14); }
+function shade(hex, k){ const n=parseInt(hex.slice(1),16); const r=(n>>16)*k|0,g=(n>>8&255)*k|0,b=(n&255)*k|0; return `rgb(${r},${g},${b})`; }
+
+/* rotate / zoom */
+let drag = null; const pts = new Map(); let pinch0 = 0, zoom0 = 1;
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size===2){ const [a,b]=[...pts.values()]; pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]); zoom0=zoom; } drag=[e.clientX,e.clientY]; stop(); });
+cv.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if (pts.size===2){ const [a,b]=[...pts.values()]; zoom=Math.max(.5,Math.min(3,zoom0*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch0)); draw(); return; }
+ const dx=e.clientX-drag[0], dy=e.clientY-drag[1]; drag=[e.clientX,e.clientY]; R = mul(mul(rx(dy*.01), ry(dx*.01)), R); draw(); });
+const up = e => { pts.delete(e.pointerId); };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom = Math.max(.5, Math.min(3, zoom*Math.exp(-e.deltaY*.0015))); draw(); }, {passive:false});
+cv.addEventListener('dblclick', () => { R = rotInit(); zoom = 1; draw(); });
+
+/* ---------- profile ---------- */
+const svg = $('svg'), NS = 'http://www.w3.org/2000/svg';
+const X = F.map(f => f.d1 - f.d2), E = F.map(f => f.e), YM = 18, LAST = F.length - 1;
+const LV = {R: [0, 0], TS: [TS, HY.big.b], P: [LAST, HY.svp.r]};
+const xmin = Math.min(...X), xmax = Math.max(...X);
+let pw = 0, ph = 220; const pad = {l:44, r:16, t:22, b:26};
+const sx = v => pad.l + (v - xmin)/(xmax - xmin)*(pw - pad.l - pad.r);
+const sy = v => pad.t + (1 - v/YM)*(ph - pad.t - pad.b);
+function el(t, a, txt){ const n=document.createElementNS(NS,t); for (const k in a) n.setAttribute(k,a[k]); if (txt!=null) n.textContent=txt; svg.appendChild(n); return n; }
+let dot, vline;
+function drawProf(){
+ pw = svg.clientWidth; if (!pw) return; svg.setAttribute('viewBox', `0 0 ${pw} ${ph}`); svg.textContent = '';
+ const hy = mode === 'hyb';
+ for (const v of [0, 4, 8, 12, 16]) { el('line',{x1:pad.l,x2:pw-pad.r,y1:sy(v),y2:sy(v),stroke:'#4a3428','stroke-width':1}); el('text',{x:pad.l-8,y:sy(v)+4,'text-anchor':'end',fill:'#c7b6aa','font-size':13},v); }
+ el('text',{x:pad.l,y:12,fill:'#c7b6aa','font-size':13},'ΔE, kcal/mol');
+ for (const v of [-0.8,-0.4,0,0.4,0.8].filter(v=>v>=xmin-.01&&v<=xmax+.01)) el('text',{x:sx(v),y:ph-6,'text-anchor':'middle',fill:'#c7b6aa','font-size':13},(v>0?'+':'')+v.toFixed(1));
+ const tx = sx(X[TS]);
+ if (!hy && D.s) { const pv = i => E[TS] + 0.5*D.k*D.s[i]*D.s[i], seg = [];
+  let lo = TS, hi = TS; while (lo > 0 && pv(lo-1) > -0.6) lo--; while (hi < LAST && pv(hi+1) > -0.6) hi++;
+  for (let i=Math.max(0,lo-1); i<Math.min(LAST,hi+1); i++) for (let j=0;j<8;j++){ const u=j/8, sv=D.s[i]+(D.s[i+1]-D.s[i])*u, xv=X[i]+(X[i+1]-X[i])*u, ev=E[TS]+0.5*D.k*sv*sv; if (ev >= 0) seg.push([sx(xv), sy(ev)]); }
+  if (seg.length) el('path',{d:seg.map((p,i)=>`${i?'L':'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(''),fill:'none',stroke:'#ffb357','stroke-width':2,'stroke-dasharray':'5 4'}); }
+ el('path',{d:F.map((f,i)=>`${i?'L':'M'}${sx(X[i]).toFixed(1)},${sy(E[i]).toFixed(1)}`).join(''),fill:'none',stroke:hy?'#7d6555':'#f4ece6','stroke-width':hy?1.5:2.5,'stroke-linejoin':'round'});
+ if (!hy) { for (let i=0;i<F.length;i++) el('circle',{cx:sx(X[i]),cy:sy(E[i]),r:i===TS||i===0||i===LAST?4:2,fill:i===TS?'#16c6ee':'#f4ece6'});
+  el('text',{x:tx-10,y:sy(E[TS])-8,'text-anchor':'end',fill:'#f4ece6','font-size':13,'font-weight':600},'TS +6.78');
+  el('text',{x:sx(X[LAST])-4,y:sy(E[LAST])+20,'text-anchor':'end',fill:'#f4ece6','font-size':13},'product +1.50'); }
+ else el('text',{x:tx-8,y:sy(E[TS])+20,'text-anchor':'end',fill:'#a08878','font-size':13},'r²SCAN-3c +6.8');
+ if (hy) { el('rect',{x:tx-34,y:sy(16),width:68,height:sy(10)-sy(16),fill:'rgba(22,198,238,.14)',stroke:'rgba(22,198,238,.5)','stroke-dasharray':'3 3'}); }
+ const cH = hy ? '#16c6ee' : '#3f6f7c', pts = ['R','TS','P'].map(k => { const x = sx(X[LV[k][0]]); return [Math.max(pad.l, x-20), Math.min(pw-pad.r, x+20), sy(LV[k][1])]; });
+ for (let k=0;k<2;k++) el('line',{x1:pts[k][1],y1:pts[k][2],x2:pts[k+1][0],y2:pts[k+1][2],stroke:cH,'stroke-width':1.5,'stroke-dasharray':'2 5'});
+ for (const p of pts) el('line',{x1:p[0],x2:p[1],y1:p[2],y2:p[2],stroke:cH,'stroke-width':5,'stroke-linecap':'round'});
+ if (hy) { el('text',{x:tx,y:pts[1][2]-12,'text-anchor':'middle',fill:'#46d6f5','font-size':13,'font-weight':600},`ωB97M-V TS +${HY.big.b.toFixed(1)}`);
+  el('text',{x:pts[2][1],y:sy(0)-3,'text-anchor':'end',fill:'#46d6f5','font-size':13},`product +${HY.svp.r.toFixed(1)}`);
+  el('text',{x:pad.l+2,y:sy(0)-44,fill:'#46d6f5','font-size':13},'reactant 0'); }
+ else el('text',{x:tx+28,y:pts[1][2]+4,fill:'#5f97a6','font-size':13},`ωB97M-V +${HY.big.b.toFixed(1)}`);
+ vline = el('line',{y1:pad.t,y2:ph-pad.b,stroke:'#16c6ee','stroke-width':1.5,opacity:.7});
+ dot = el('circle',{r:7,fill:'#16c6ee',stroke:'#24160f','stroke-width':2});
+ if (hy) dot.setAttribute('display','none');
+ place();
+}
+function place(){
+ if (!dot) return;
+ const a=Math.floor(cur), b=Math.min(LAST,a+1), u=cur-a, xv=X[a]+(X[b]-X[a])*u, ev=E[a]+(E[b]-E[a])*u;
+ dot.setAttribute('cx',sx(xv)); dot.setAttribute('cy',sy(ev)); vline.setAttribute('x1',sx(xv)); vline.setAttribute('x2',sx(xv));
+}
+const pr = new ResizeObserver(drawProf); pr.observe(svg);
+const vr = new ResizeObserver(size); vr.observe(cv);
+
+/* ---------- readouts ---------- */
+const sl = $('sl'); sl.max = F.length - 1;
+function update(){
+ const a=Math.floor(cur), b=Math.min(F.length-1,a+1), u=cur-a, lerp=k=>F[a][k]+(F[b][k]-F[a][k])*u;
+ const d1 = lerp('d1'), d2 = lerp('d2'), n = nearest(cur), nm = {R:'reactant', TS:'TS', P:'product'}[n];
+ const e = mode === 'hyb' ? LV[n][1] : lerp('e');
+ $('en').firstChild.nodeValue = (e>=0.05?'+':'') + e.toFixed(1);
+ $('enlbl').textContent = mode === 'hyb' ? `ωB97M-V at the ${nm}, the nearest computed point (${n==='P'?'def2-SVP':'def2-TZVPPD'})` : 'Electronic energy vs reactant along the IRC (r²SCAN-3c)';
+ $('was').textContent = mode === 'hyb' ? (n==='TS' ? 'r²SCAN-3c gave +6.8' : n==='P' ? 'r²SCAN-3c gave +1.5' : '') : (n==='TS' ? `ωB97M-V gives +${HY.big.b.toFixed(1)}` : '');
+ $('d1').textContent = d1.toFixed(2)+' Å'; $('d2').textContent = d2.toFixed(2)+' Å';
+ $('b1').style.width = Math.min(100,(1/d1)*95)+'%'; $('b2').style.width = Math.min(100,(1/d2)*95)+'%';
+ const sp = spinAt(n);
+ $('s1').textContent = sp.cqa.toFixed(2); $('s2').textContent = sp.sq.toFixed(2);
+ const st = $('st'); const atTS = Math.abs(cur-TS) < .5;
+ st.className = 'state' + (atTS ? ' ts' : '');
+ st.textContent = vibOn ? `TS imaginary mode ${String(D.nu).replace('-','−')} cm⁻¹ (r²SCAN-3c) · H39 carries ${D.modePart[0][1].toFixed(0)}% of the motion` : atTS ? 'Transition state (r²SCAN-3c geometry)' : n==='R' ? 'Reactant side · H bonded to O22' : n==='P' ? 'Product side · H bonded to O52' : 'Near the top · H shared between oxygens';
+ $('splbl').textContent = `Where the unpaired electron sits (Mulliken spin at the ${nm}, ${mode==='hyb'?'ωB97M-V':'r²SCAN-3c'})`;
+ sl.setAttribute('aria-valuetext', `${e.toFixed(1)} kcal per mol, O22–H ${d1.toFixed(2)} Å`);
+ draw(); place();
+}
+sl.addEventListener('input', () => { stop(); vibStop(); cur = +sl.value; update(); });
+function setMode(m){ mode = m; $('mh').setAttribute('aria-pressed', m==='hyb'); $('mr').setAttribute('aria-pressed', m!=='hyb'); modeText(); drawProf(); update(); }
+function modeText(){
+ const hy = mode === 'hyb';
+ $('spnote').textContent = hy ? `At the TS, ωB97M-V puts the electron on 5-CQA (${HY.big.cga.toFixed(2)}), with a second solution on dopamine ${HY.two.gap.toFixed(1)} kcal/mol higher. The real TS mixes the two (CASSCF 53 : 47), so this localized picture is a simplification. Hybrid energies exist only at the reactant, TS and product.` : 'Spin from r²SCAN-3c: shared about 50/50 at the TS. CASSCF agrees the TS is a near-even mix of two states, so the sharing is qualitatively right even though the r²SCAN-3c barrier is too low.';
+ $('key').innerHTML = hy ? '<span><i style="border-top:4px solid #16c6ee"></i>ωB97M-V at the three computed points</span><span><i style="border-top:2px solid #7d6555"></i>r²SCAN-3c IRC, for its shape</span><span><i style="border-top:8px solid rgba(22,198,238,.3)"></i>best-estimate barrier range</span>' : '<span><i></i>r²SCAN-3c IRC energy</span><span><i class="par"></i>barrier implied by the TS curvature alone (−1391 cm⁻¹)</span><span><i style="border-top:4px solid #3f6f7c"></i>ωB97M-V points</span>';
+ $('profnote').textContent = hy ? 'The geometry path is r²SCAN-3c; the hybrid was run only at its reactant, TS and product, so the dotted links are not a computed curve. The product level is def2-SVP. The shaded band at the TS is the best-estimate barrier range, 10–16 kcal/mol.' : 'The dashed parabola uses only the r²SCAN-3c Hessian at the TS. It fits the top 1–1.5 kcal/mol, then falls far faster than the real path: the barrier is much wider than its tip, and with a crossover near 319 K, curvature-only tunneling corrections like Wigner are rough here.';
+}
+$('mh').addEventListener('click', () => setMode('hyb')); $('mr').addEventListener('click', () => setMode('r2'));
+modeText();
+function vibTick(t){ vph = (t/1000)*2*Math.PI*0.9; draw(); vraf = requestAnimationFrame(vibTick); }
+function vibStop(){ if (!vibOn) return; vibOn = false; if (vraf) cancelAnimationFrame(vraf); vraf = 0; $('vib').setAttribute('aria-pressed','false'); $('vib').textContent = 'Vibrate TS mode'; update(); }
+$('vib').addEventListener('click', () => { if (vibOn) { vibStop(); return; } stop(); cur = TS; sl.value = TS; vibOn = true; $('vib').setAttribute('aria-pressed','true'); $('vib').textContent = 'Stop vibration'; update();
+ if (matchMedia('(prefers-reduced-motion: reduce)').matches) { vph = 0; draw(); } else vraf = requestAnimationFrame(vibTick); });
+let raf = 0, last = 0, dir = 1;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tick(t){ const dt = last ? (t-last)/1000 : 0; last = t; cur += dir*dt*7; if (cur >= F.length-1){cur=F.length-1;dir=-1;} if (cur<=0){cur=0;dir=1;} sl.value = Math.round(cur); update(); raf = requestAnimationFrame(tick); }
+function stop(){ if (raf) cancelAnimationFrame(raf); raf = 0; $('play').textContent = 'Play'; }
+$('play').addEventListener('click', () => { vibStop(); if (raf) { stop(); return; } if (reduce) { cur = TS; sl.value = TS; update(); return; } last = 0; $('play').textContent = 'Pause'; raf = requestAnimationFrame(tick); });
+cur = 0; sl.value = 0; update();
+}
+</script>
+</body>
+</html>
