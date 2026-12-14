@@ -64,7 +64,7 @@ footer{border-top:1px solid var(--line)}
 <body>
 <header class="band"><div class="wrap">
 <h1>DFT choices explorer</h1>
-<p>Every method, basis set, job and assumption behind the chlorogenic acid → dopamine semiquinone hydrogen-transfer run (ORCA 6.1.1, r2SCAN-3c, CPCM water). All jobs finished Dec 13, 3:28 am; 37 °C thermochemistry added at 11 am.</p>
+<p>Every method, basis set, job and assumption behind the chlorogenic acid → dopamine semiquinone hydrogen-transfer run (ORCA 6.1.1, r2SCAN-3c, CPCM water). All r2SCAN-3c jobs finished Dec 13, 3:28 am. Updated Dec 14 with the barrier re-check: ωB97M-V, density-corrected r2SCAN and CASSCF/NEVPT2 single points.</p>
 <nav aria-label="Views">
 <button id="b-methods" data-v="methods">Methods</button>
 <button id="b-basis" data-v="basis">Basis sets</button>
@@ -80,10 +80,10 @@ footer{border-top:1px solid var(--line)}
 
 <section class="band"><div class="wrap lower">
 <div>
-<h2>So far, the reaction is slightly uphill</h2>
-<p>Free energies from the finished r2SCAN-3c Hessians at 25 °C, in kcal/mol relative to the reactant complex. At 37 °C they are +4.59 and +1.79: the same at this scale.</p>
-<svg id="prof" role="img" aria-label="Energy profile: reactant complex 0.0, transition state plus 4.6, product complex plus 1.8 kcal per mol"></svg>
-<p class="note">The TS is now a verified saddle point with one imaginary mode (−1391 cm⁻¹), and both path traces from it converged to these two complexes. These are still r2SCAN-3c numbers. Hybrid and coupled-cluster methods usually raise barriers like this one. A +1.8 kcal/mol reaction energy is close enough to zero that a higher-level method could flip its sign.</p>
+<h2>Re-checked: a higher barrier, still slightly uphill</h2>
+<p>Free energies at 37 °C in kcal/mol relative to the reactant complex: ωB97M-V/def2-TZVPPD electronic energies plus the r2SCAN-3c thermal terms. r2SCAN-3c alone gave a barrier of +4.6.</p>
+<svg id="prof" role="img" aria-label="Energy profile: reactant complex 0.0, transition state plus 13.5, product complex plus 1.6 kcal per mol"></svg>
+<p class="note">ωB97M-V is probably the upper end. On electronic barriers, r2SCAN evaluated on a better density gives +12.4 to +14.7 and minimal-active-space NEVPT2 about +9.9, against +15.6 for ωB97M-V and +6.8 for r2SCAN-3c. So ΔG‡ is about +8 to +13.5: still a fast step inside a pre-formed complex (about 0.5 ms down to tens of ns). The reaction energy hardly moves with method. Two implementations of the same solvent model (ORCA and Rowan) differ by about 5 kcal/mol on the barrier.</p>
 </div>
 <div>
 <h2>What a barrier error does to the rate</h2>
@@ -99,8 +99,8 @@ footer{border-top:1px solid var(--line)}
 
 <section class="band"><div class="wrap lower">
 <div>
-<h2>Zero-point energy cancels 40% of the barrier</h2>
-<p>How the three finished Hessians turn the electronic barrier into a free-energy barrier, in kcal/mol at 25 °C.</p>
+<h2>Zero-point energy cancels 40% of the r2SCAN-3c barrier</h2>
+<p>How the three r2SCAN-3c Hessians turn its electronic barrier into a free-energy barrier, in kcal/mol at 25 °C. The same thermal terms (−2.2 kcal/mol) were added to the ωB97M-V barrier above.</p>
 <table class="tbl">
 <tr><td>Electronic barrier</td><td>+6.8</td></tr>
 <tr><td>Zero-point energy lost: the O–H stretch (3321 cm⁻¹) becomes the transfer mode</td><td>−2.8</td></tr>
@@ -138,11 +138,11 @@ const fmt=x=>x<10?x.toFixed(1):x<1e6?Math.round(x).toLocaleString('en-US'):x.toE
 const M=[
 {id:'xtb',name:'GFN2-xTB',x:-1.6,y:0,cost:0.002,role:'mute',cls:'Semiempirical tight-binding',where:'Rowan; xTB locally',err:'often 5–10 kcal/mol',errN:8,time:'seconds',use:'Made the cheap starting guess and the seed Hessian for the TS search.',verdict:'Right for scouting. Never for final numbers.'},
 {id:'nnp',name:'UMA / OMol25 NNP',x:1.6,y:0,cost:0.0005,role:'mute',cls:'Neural network potential trained on ωB97M-V/def2-TZVPD data',where:'Rowan',err:'not well tested on radical transition states',errN:null,time:'seconds',use:'Not used yet. Could pre-optimize structures and give a better starting Hessian.',verdict:'A fast helper for searches. Check it against DFT before trusting a barrier.'},
-{id:'r2',name:'r2SCAN-3c',x:0,y:6,cost:1,role:'ink',you:1,cls:'Meta-GGA composite: r2SCAN + def2-mTZVPP + D4 + gCP',where:'Rowan; local ORCA (finished)',err:'typically 3–8 kcal/mol too low for radical H transfers',errN:5.5,time:'about 2–3 min per energy on a 12-core desktop',use:'Every geometry, Hessian and reaction path in this project.',verdict:'Keep it for geometries and frequencies. Do not trust its barrier on its own.'},
+{id:'r2',name:'r2SCAN-3c',x:0,y:6,cost:1,role:'ink',you:1,cls:'Meta-GGA composite: r2SCAN + def2-mTZVPP + D4 + gCP',where:'Rowan; local ORCA (finished)',err:'measured here: 4–9 kcal/mol too low, mostly density-driven',errN:6.5,time:'about 2–3 min per energy on a 12-core desktop',use:'Every geometry, Hessian and reaction path in this project.',verdict:'Keep it for geometries and frequencies. Rescore its barriers with r2SCAN on an ROHF density, or with ωB97M-V.'},
 {id:'wx3c',name:'ωB97X-3c',x:-2.05,y:8,cost:1.5,role:'mute',cls:'Range-separated hybrid composite: vDZP basis + D4',where:'Rowan; local ORCA',err:'about 2–3 kcal/mol',errN:2.5,time:'a few minutes per energy',use:'Optional cheap hybrid cross-check on the same geometries.',verdict:'A quick test of whether the r2SCAN-3c barrier moves when exact exchange is added.'},
-{id:'wmv',name:'ωB97M-V',x:2.05,y:8,cost:20,role:'acc',rec:1,cls:'Range-separated hybrid meta-GGA with VV10 dispersion',where:'Rowan; local ORCA',err:'about 1–2 kcal/mol',errN:1.5,time:'roughly 30–90 min per energy with def2-TZVPPD',use:'Recommended: single points on reactant, TS and product in CPCM water, plus points along the reaction path.',verdict:'The best-value upgrade. Start here.'},
+{id:'wmv',name:'ωB97M-V',x:2.05,y:8,cost:20,role:'acc',rec:1,cls:'Range-separated hybrid meta-GGA with VV10 dispersion',where:'Rowan; local ORCA',err:'about 1–2 kcal/mol',errN:1.5,time:'roughly 30–90 min per energy with def2-TZVPPD',use:'Done: +15.6 kcal/mol electronic barrier in ORCA (def2-TZVPPD, CPCM water), +15.7 with def2-SVP. Rowan gives +21.6; the gap is its solvent model, since gas-phase values agree to 0.01.',verdict:'Done. Probably the upper end here: it puts the TS spin on one ring, while CASSCF shows a 53 : 47 mix of two states.'},
 {id:'dsd',name:'DSD-BLYP-D3BJ',x:0,y:10,cost:50,role:'mute',cls:'Spin-component-scaled double hybrid',where:'Rowan; local ORCA',err:'about 1–1.5 kcal/mol',errN:1.2,time:'roughly 1–3 h per energy',use:'Optional second high-level check. The top rung Rowan offers.',verdict:'Use it as a Rowan-only check, or as a tiebreaker if ωB97M-V and DLPNO disagree.'},
-{id:'cc',name:'DLPNO-CCSD(T)',x:0,y:12.5,cost:200,role:'acc',rec:1,cls:'Local coupled cluster on an open-shell (UHF) reference',where:'Local ORCA only. Rowan offers no coupled cluster.',err:'about 0.5–1 kcal/mol with TightPNO and a large or extrapolated basis',errN:0.8,time:'many hours and tens of GB of RAM per point',use:'Strongest check: single points on the same three structures once the current jobs finish. Check the T1 diagnostic.',verdict:'The reference number. If it agrees with ωB97M-V within 1–2 kcal/mol, trust the barrier.'}];
+{id:'cc',name:'DLPNO-CCSD(T)',x:0,y:12.5,cost:200,role:'acc',rec:1,cls:'Local coupled cluster on an open-shell (UHF) reference',where:'Local ORCA only. Rowan offers no coupled cluster.',err:'about 0.5–1 kcal/mol with TightPNO and a large or extrapolated basis',errN:0.8,time:'many hours and tens of GB of RAM per point',use:'Not run yet. The TS mixes two near-degenerate states (CASSCF 53 : 47), so a single-reference coupled-cluster number needs care: check T1 and compare with a larger-active-space NEVPT2.',verdict:'The reference number. If it agrees with ωB97M-V within 1–2 kcal/mol, trust the barrier.'}];
 const RUNGS=[[2,'Rung 1 · LDA (not used)'],[4,'Rung 2 · GGA (not used)'],[6,'Rung 3 · meta-GGA'],[8,'Rung 4 · hybrid'],[10,'Rung 5 · double hybrid'],[0,'Below the ladder: xTB, NNPs'],[12.5,'Beyond DFT: coupled cluster']];
 
 const B=[
@@ -165,14 +165,14 @@ const W=[
 {id:'endb',name:'Backward end opt',x:9,z:2.5,st:'done',txt:'Converged in 45 min and matches the product complex: 0.03 kcal/mol lower; only the dopamine side-chain hydrogens sit up to 0.23 Å differently. No new Hessian needed.'},
 {id:'rf',name:'Reactant Hessian',x:-3,z:4.6,h:1,st:'done',txt:'H still on chlorogenic acid O22. No imaginary modes, so a true minimum. G = −1812.98565 Eh at 25 °C. ⟨S²⟩ 0.769.'},
 {id:'pf',name:'Product Hessian',x:1.5,z:4.6,h:1,st:'done',txt:'H moved to semiquinone O52. No imaginary modes. 1.8 kcal/mol above the reactant complex at this level. ⟨S²⟩ 0.785.'},
-{id:'sp',name:'High-level single points',x:12.5,z:0,st:'proposed',txt:'ωB97M-V/def2-TZVPPD (Rowan or ORCA) and DLPNO-CCSD(T) (ORCA) energies on reactant, TS and product, plus several points along the IRC in case the true barrier top shifts.'},
+{id:'sp',name:'High-level single points',x:12.5,z:0,st:'done',txt:'Done Dec 13–14. ωB97M-V/def2-TZVPPD: +15.6 kcal/mol (ORCA), +21.6 (Rowan, solvent-model difference). Exact-exchange ladder 0 → 50%: +6.4 → +15.7. r2SCAN on ROHF and ωB97M-V densities: +14.7 and +12.4. SA-CASSCF(3,2)/QD-NEVPT2: +9.9, with a 53 : 47 two-state TS. Still to do: DLPNO-CCSD(T), a larger active space, points along the IRC.'},
 {id:'tun',name:'Tunneling correction',x:12.5,z:3.4,st:'proposed',txt:'The Wigner factor from the −1391 cm⁻¹ mode is done: about 2.7× at 37 °C, giving a predicted H/D isotope effect of about 6. Still to do: an Eckart correction, which uses the barrier shape from the path traces and is usually larger.'},
 {id:'t310',name:'Thermochemistry at 37 °C',x:12.5,z:-3.4,st:'done',an:1,txt:'Recomputed at 310.15 K from the existing Hessians in under a second, matching ORCA’s 25 °C output to within 0.004 kcal/mol. ΔG‡ +4.59 and ΔG +1.79 kcal/mol (25 °C: +4.55 and +1.78).'}];
 const WE=[['seed','opt'],['opt','chk'],['chk','rst'],['rst','tsf'],['tsf','ircf'],['tsf','ircb'],['ircf','endf'],['ircb','endb'],['endf','sp'],['endb','sp'],['tsf','sp'],['rf','sp'],['pf','sp'],['tsf','tun'],['tsf','t310']];
 
 const A=[
-{id:'xc',name:'Exchange-correlation functional',lo:2,hi:6,dir:'Barrier too low',fix:'ωB97M-V or DLPNO-CCSD(T) single points on the r2SCAN-3c geometries.',fc:'hours',txt:'r2SCAN-3c has no exact exchange, so self-interaction error over-stabilizes the stretched, half-transferred hydrogen.'},
-{id:'solv',name:'Implicit water (CPCM)',lo:1,hi:4,dir:'Either way',fix:'Add 2–4 explicit waters around O22 and O52, or compare against SMD.',fc:'days (new optimizations)',txt:'Water is a smooth dielectric here: no hydrogen bonds to the donor or acceptor oxygens, which can matter for an O–H transfer.'},
+{id:'xc',name:'Exchange-correlation functional',lo:4,hi:9,dir:'Barrier too low (checked)',fix:'Done: ωB97M-V, density-corrected r2SCAN and CASSCF/NEVPT2 single points. Best estimate +10 to +16 kcal/mol electronic barrier.',fc:'hours (done)',txt:'Measured here. Most of the error is density-driven: r2SCAN on an ROHF or ωB97M-V density raises its own barrier from +6.4 to +12.4–14.7. Hybrids overshoot the other way by putting the spin on one ring.'},
+{id:'solv',name:'Implicit water (CPCM)',lo:1,hi:5,dir:'Either way',fix:'Add 2–4 explicit waters around O22 and O52, or compare against SMD.',fc:'days (new optimizations)',txt:'Water is a smooth dielectric here: no hydrogen bonds to the donor or acceptor oxygens, which can matter for an O–H transfer. Measured: ORCA and Rowan CPCM agree in gas phase but differ by 5 kcal/mol on the barrier in water.'},
 {id:'conf',name:'One conformer, one pathway',lo:0,hi:3,dir:'Barrier too high, if a lower path exists',fix:'Conformer search on the reactant complex (CREST/xTB or Rowan), then rerun the best few.',fc:'days',txt:'The floppy 64-atom complex was explored from one starting geometry only.'},
 {id:'tun',name:'No quantum tunneling',lo:0.6,hi:2.5,dir:'Real rate faster than computed',fix:'Wigner or Eckart correction from the TS imaginary frequency.',fc:'minutes',txt:'The TS’s −1391 cm⁻¹ mode gives a Wigner factor of about 2.7× at 37 °C, worth about 0.6 kcal/mol. Eckart corrections for modes this large are often several times bigger.'},
 {id:'basis',name:'Basis-set incompleteness',lo:0.3,hi:1,dir:'Either way',fix:'Large-basis single points: def2-TZVPPD or QZVPP, or extrapolation for DLPNO.',fc:'included with the single points',txt:'Partly patched by the gCP correction built into r2SCAN-3c.'},
@@ -187,8 +187,8 @@ function rate(){const e=+err.value;$('#errv').textContent=e.toFixed(1);$('#f37')
 err.addEventListener('input',rate);rate();
 const svg=$('#prof');
 function drawProf(){const w=svg.clientWidth||600,h=260;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
-const L=[{n:'Reactant complex',g:0},{n:'Transition state',g:4.6},{n:'Product complex',g:1.8}];
-const y=g=>h-54-(g+0.5)/7*(h-100),bw=Math.min(130,w*.24),xs=[w*.15,w*.5,w*.85];let s='';
+const L=[{n:'Reactant complex',g:0},{n:'Transition state',g:13.5},{n:'Product complex',g:1.6}];
+const y=g=>h-54-(g+0.5)/14*(h-100),bw=Math.min(130,w*.24),xs=[w*.15,w*.5,w*.85];let s='';
 for(let i=0;i<2;i++)s+=`<line x1="${xs[i]+bw/2}" y1="${y(L[i].g)}" x2="${xs[i+1]-bw/2}" y2="${y(L[i+1].g)}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
 L.forEach((l,i)=>{const c=l.p?'var(--acc)':'var(--ink)';
 s+=`<line x1="${xs[i]-bw/2}" x2="${xs[i]+bw/2}" y1="${y(l.g)}" y2="${y(l.g)}" stroke="${c}" stroke-width="4"${l.p?' stroke-dasharray="9 5"':''}/>`;
