@@ -1,4 +1,6 @@
-# Chlorogenic acid → dopamine semiquinone hydrogen transfer (ORCA 6.1.1)
+# One Hydrogen Jump
+
+**Chlorogenic acid → dopamine semiquinone hydrogen transfer (ORCA 6.1.1)**
 
 Computational data for one elementary reaction: 5-O-caffeoylquinic acid (chlorogenic acid, carboxylate form) transferring a catechol hydrogen to a protonated (ammonium) dopamine o-semiquinone, in implicit water. Geometries, frequencies and the reaction path are r²SCAN-3c. The barrier was then re-checked with hybrid DFT, density-corrected DFT and multireference (CASSCF/NEVPT2) single points: see [Barrier re-check](#barrier-re-check-december-14).
 
