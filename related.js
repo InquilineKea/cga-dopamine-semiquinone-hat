@@ -12,8 +12,8 @@
   "use strict";
   var LINKS = [
   [
-    "https://inquilinekea.github.io/da-detox-qc/",
-    "Quinone Catchers",
+    "https://inquilinekea.github.io/dopamine-quinone-detox-atlas/",
+    "Dopamine Quinone Detoxification Atlas",
     "The same barrier recomputed in another engine, with the other candidate donors beside it."
   ],
   [
