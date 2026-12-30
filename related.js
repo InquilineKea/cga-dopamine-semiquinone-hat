@@ -9,6 +9,7 @@
 (function () {
   "use strict";
   var LINKS = [
+  ["https://inquilinekea.github.io/cga-dopamine-semiquinone-hat/barrier-sensitivity-lab.html","How much does one barrier change a clock? · new interactive audit","Conditional H-transfer time and method sensitivity — source-qualified interactive sensitivity analysis."],
   [
     "https://inquilinekea.github.io/dopamine-lab/",
     "Dopamine Lab · cellular scale",
