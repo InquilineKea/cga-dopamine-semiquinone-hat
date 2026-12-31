@@ -86,6 +86,19 @@ footer{border-top:1px solid var(--line)}
 .review-steps li strong{display:block}
 .review a{overflow-wrap:anywhere}
 @media(max-width:860px){.review-grid{grid-template-columns:minmax(0,1fr)}.review-table{font-size:14px}.review-table th,.review-table td{padding:8px 5px}}
+
+.rowan-audit{margin:28px 0;padding:clamp(16px,3vw,30px);border:1px solid var(--line);border-radius:12px;background:var(--soft);scroll-margin-top:20px}
+.rowan-audit>h3:first-child{margin-top:0}
+.audit-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin:14px 0}
+.audit-status{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.02em;border:1px solid var(--line);border-radius:5px;padding:3px 6px;margin:0 4px 5px 0;white-space:nowrap;background:var(--bg);color:var(--ink)}
+.audit-status.documented{border-color:light-dark(#83b5a0,#558c78);color:light-dark(#1f6349,#a6e2c8)}
+.audit-status.inferred{border-color:light-dark(#8d9ad6,#6b77c2);color:var(--acc)}
+.audit-status.missing{border-color:light-dark(#b48a54,#aa8557);color:light-dark(#80501a,#f1c28c)}
+.audit-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.5;margin:12px 0 18px}
+.audit-table th,.audit-table td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:11px 9px;overflow-wrap:anywhere}
+.audit-table th{color:var(--sub);font-size:13px}.audit-table th:first-child{width:23%}.audit-table th:nth-child(2){width:39%}
+.audit-table td:first-child{font-weight:600}.audit-table td:first-child .audit-status{display:table}
+@media(max-width:640px){.audit-table,.audit-table tbody,.audit-table tr,.audit-table td{display:block;width:100%}.audit-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.audit-table tr{border-bottom:1px solid var(--line);padding:9px 0}.audit-table td{border:0;padding:5px 0}.audit-table td:nth-child(3)::before{content:"Why it matters: ";font-weight:600;color:var(--sub)}}
 </style>
 </head>
 <body>
@@ -122,7 +135,7 @@ footer{border-top:1px solid var(--line)}
 <tr><td>r²SCAN on ROHF density</td><td>14.7</td><td>Density sensitivity</td></tr>
 <tr class="favored"><td>ωB97M-V / ORCA SMD<small>def2-SVP</small></td><td>15.0</td><td>Alternative continuum treatment</td></tr>
 <tr class="favored"><td>ωB97M-V / ORCA CPCM<small>def2-TZVPPD</small></td><td>15.6</td><td>Working reference; SVP gives 15.7</td></tr>
-<tr class="outlier"><td>ωB97M-V / Rowan water<small>def2-TZVPPD</small></td><td>21.6</td><td>Solvent-model outlier; unresolved</td></tr>
+<tr class="outlier"><td>ωB97M-V / Rowan CPCM (water)<small>def2-TZVPPD · GPU4PySCF · fixed geometry</small></td><td>21.58</td><td>TS electronic state unverified; <a href="#rowan-assumptions">model assumptions</a></td></tr>
 </tbody></table>
 <p class="note">Except the original geometry-level result, these are rescored electronic energy differences from the bound reactant to the saved r²SCAN-3c transition-state geometry, not hybrid-optimized free-energy barriers. <a href="data/hybrid_checks/analysis_final.txt">Numerical outputs</a> · <a href="https://github.com/InquilineKea/cga-dopamine-semiquinone-hat/tree/main/data/hybrid_checks">calculation archive</a>.</p>
 </div>
@@ -130,14 +143,34 @@ footer{border-top:1px solid var(--line)}
 <h3>Why the solvent result is suspicious</h3>
 <table class="review-table"><thead><tr><th scope="col">Matched-basis check</th><th scope="col">ΔE‡</th><th scope="col">Change from gas</th></tr></thead><tbody>
 <tr><td>Rowan gas (SVP)</td><td>14.80</td><td>—</td></tr>
+<tr class="outlier"><td>Rowan CPCM (SVP)</td><td>20.84</td><td>+6.04</td></tr>
 <tr><td>ORCA gas (SVP)</td><td>14.81</td><td>—</td></tr>
 <tr><td>ORCA CPCM (SVP)</td><td>15.72</td><td>+0.91</td></tr>
 <tr><td>ORCA SMD (SVP)</td><td>14.97</td><td>+0.16</td></tr>
 </tbody></table>
-<p>Gas-phase agreement to 0.01 kcal/mol supports consistency of the electronic calculations for the tested geometry pair. The two ORCA aqueous models differ by only 0.75 kcal/mol at the same basis. The larger-basis aqueous Rowan–ORCA comparison differs by about 6.0 kcal/mol (21.6 versus 15.6).</p>
+<p>Gas-phase agreement to 0.01 kcal/mol supports consistency of the electronic calculations for the tested geometry pair. Rowan CPCM raises the barrier by 6.04 kcal/mol at def2-SVP, compared with +0.91 for ORCA CPCM: a 5.12 kcal/mol same-basis aqueous discrepancy. The two ORCA aqueous models differ by only 0.75 kcal/mol at the same basis. The larger-basis aqueous Rowan–ORCA comparison differs by about 6.0 kcal/mol (21.58 versus 15.64).</p>
 <p>The SMD check shows that the change relative to CPCM is primarily electrostatic: solvent cavity/radii affect the energies; SMD's non-electrostatic terms contribute only −0.05 kcal/mol to the barrier difference. All four SMD SCFs converged and passed stability analysis. <a href="data/hybrid_checks/smd/SMD_RESULTS.md">Inspect the SMD results.</a></p>
-<p class="verdict"><strong>Interpretation:</strong> Rowan's solvent treatment is the leading suspect. The evidence does not identify the exact implementation difference, nor prove ORCA's aqueous model is correct. CPCM and SMD are related continuum approximations and can share errors.</p>
+<p class="verdict"><strong>Interpretation:</strong> The discrepancy appears when CPCM is switched on. The solvent treatment and/or its interaction with the selected open-shell SCF solution are the leading suspects. The evidence does not identify the exact implementation difference, nor prove ORCA's aqueous model is correct. CPCM and SMD are related continuum approximations and can share errors.</p>
 </div>
+</div>
+<div id="rowan-assumptions" class="rowan-audit">
+<h3>Rowan model assumptions — what did we actually run?</h3>
+<p>The 21.58 kcal/mol result is not an independent Rowan transition-state search, a molecular dynamics simulation, or an explicitly hydrated reaction. It is a GPU4PySCF single-point rescoring of three previously optimized ORCA geometries. The archive records the following settings and gaps.</p>
+<div class="audit-legend"><span class="audit-status documented">Documented</span> Explicit in the scripts or archived results. <span class="audit-status inferred">Model implication</span> Consequence of the requested approximation. <span class="audit-status missing">Not verified</span> Not recoverable from the saved job records.</div>
+<table class="audit-table"><thead><tr><th scope="col">Assumption / setting</th><th scope="col">Rowan job</th><th scope="col">Why it matters</th></tr></thead><tbody>
+<tr><td><span class="audit-status documented">Documented</span> Electronic method</td><td>ωB97M-V (range-separated hybrid meta-GGA with VV10 nonlocal correlation); def2-TZVPPD, also def2-SVP for controls.</td><td>The same nominal functional and basis as the ORCA comparison. Hybrid spin localization may still depend on the converged electronic solution.</td></tr>
+<tr><td><span class="audit-status documented">Documented</span> Calculation task</td><td>Energy only; API mode <code>careful</code>; archived backend GPU4PySCF on NVIDIA H200 for the three large-basis jobs.</td><td>No Rowan geometry optimization, frequency or IRC validation at this level. Faster hardware does not imply more accurate physics.</td></tr>
+<tr><td><span class="audit-status documented">Documented</span> Geometry and reference</td><td>ORCA r²SCAN-3c geometries: reactant, transition state and product; 64 atoms, pre-associated pair, total charge 0, multiplicity 2.</td><td>The barrier is E(TS) − E(bound reactant), not an activation free energy from separated reactants. One selected protonation state and conformer.</td></tr>
+<tr><td><span class="audit-status documented">Documented</span> Solvent requested</td><td><code>solvent_settings={"solvent":"water","model":"cpcm"}</code>. Gas controls instead pass no solvent setting.</td><td>Conductor-like polarizable continuum model (CPCM); not SMD, not explicit water.</td></tr>
+<tr><td><span class="audit-status inferred">Model implication</span> Hydration</td><td>Water represented by an effective dielectric environment around the solute, without individual water molecules in these jobs.</td><td>No specific solvent hydrogen bonds at O22/O52, no sampled hydration configurations, no solvent-mediated proton-relay pathways or solvent dynamics.</td></tr>
+<tr><td><span class="audit-status missing">Not verified</span> Cavity and reaction field</td><td>Numerical dielectric constant, atomic radii, cavity scaling, surface discretization, implementation-specific defaults and energy-component convention not recorded in these job ledgers.</td><td>They can alter the differential stabilization of the reactant and TS. Identical CPCM labels do not establish identical implementations.</td></tr>
+<tr><td><span class="audit-status missing">Not verified</span> Open-shell solution and numerical settings</td><td>TS ⟨S²⟩, fragment spin populations, wavefunction stability, initial orbitals and actual SCF/grid thresholds not reported in the archived Rowan results; <code>careful</code> is a mode, not a numerical specification.</td><td>Rowan may have converged to a different radical-localized solution or solvent-polarized density. Successful job completion alone does not verify the electronic state.</td></tr>
+<tr><td><span class="audit-status documented">Documented</span> Thermal correction</td><td>21.58 is an electronic barrier; the archived 19.39 kcal/mol composite ΔG‡ at 310.15 K reuses the ORCA r²SCAN-3c correction of −2.18 kcal/mol (rounding).</td><td>Not an independently calculated Rowan free-energy barrier; excludes association and explicit-solvent configurational sampling.</td></tr>
+</tbody></table>
+<h3>What the matched Rowan controls actually establish</h3>
+<p>At def2-SVP, Rowan's water-minus-gas electronic energy change is −42.79 kcal/mol for the reactant and −36.74 kcal/mol for the TS. Thus adding the requested continuum favors the bound reactant by 6.04 kcal/mol relative to the TS, increasing the barrier from 14.80 to 20.84. ORCA CPCM increases the matched barrier by only 0.91. This isolates the discrepancy to the solvent-on comparison, but does not distinguish a cavity/reaction-field difference from solvent-induced electronic-state selection. These differences combine solvent and self-consistent density responses; they are not experimental hydration free energies.</p>
+<p class="verdict"><strong>To resolve the discrepancy:</strong> export the full Rowan resolved engine settings and SCF diagnostics; match CPCM cavity/radii, dielectric, numerical grid, convergence and energy convention in both codes; compare both radical-localized TS branches, ideally with equivalent initial orbitals. Recompute the same reactant and TS with and without CPCM at the same basis. Then test explicit hydration. Until then, 21.58 is a valid archived output under the requested settings, not a verified physical barrier or evidence that Rowan itself is wrong.</p>
+<p class="note">Primary provenance: <a href="data/hybrid_checks/rowan/submit_wb97mv.py">large-basis submission script</a> · <a href="data/hybrid_checks/rowan/submit_controls.py">matched SVP control script</a> · <a href="data/hybrid_checks/rowan/rowan_controls.json">control energies</a> · <a href="data/hybrid_checks/rowan/rowan_results.json">large-basis job ledger</a> · <a href="data/hybrid_checks/rowan/RESULTS_wb97mv.md">original Rowan results and spin caveat</a>.</p>
 </div>
 <div class="review-grid">
 <div>
