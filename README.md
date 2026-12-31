@@ -13,7 +13,7 @@ Computational data for one elementary reaction: 5-O-caffeoylquinic acid (chlorog
 
 ## Barrier re-check (December 14)
 
-**Short version: r²SCAN-3c's +6.8 kcal/mol electronic barrier is too low. The best estimate is about +10 to +16 kcal/mol, which makes the free-energy barrier about +8 to +13.5 kcal/mol at 37 °C.** In a pre-formed complex that is still a fast step: roughly 0.5 ms to tens of ns. The reaction energy (+1.3 to +2.0 kcal/mol) hardly changes with method.
+**Short version: r²SCAN-3c's +6.8 kcal/mol electronic barrier is too low. A provisional working electronic barrier is about +15 kcal/mol, with a method-based working range of +10 to +16; applying the original approximate thermal correction suggests a free-energy barrier about +8 to +13.5 kcal/mol at 37 °C. This is not a calibrated uncertainty interval.** In a pre-formed complex that is still a fast step: roughly 0.5 ms to tens of ns. The reaction energy (+1.3 to +2.0 kcal/mol) hardly changes with method.
 
 All energies below are electronic, kcal/mol, single points on the r²SCAN-3c geometries in CPCM water unless noted. Inputs, outputs and analysis scripts are in [`data/hybrid_checks/`](data/hybrid_checks/); the full table is [`analysis_final.txt`](data/hybrid_checks/analysis_final.txt).
 
@@ -26,7 +26,7 @@ All energies below are electronic, kcal/mol, single points on the r²SCAN-3c geo
 | r²SCAN on the ROHF density | +14.7 | +1.7 | Density-corrected DFT |
 | r²SCAN on the ωB97M-V density | +12.4 | +1.8 | Density-corrected DFT |
 | SA-CASSCF(3,2)/QD-NEVPT2/def2-SVP | +9.9 | — | Minimal active space: a diagnostic, not a benchmark |
-| ωB97M-V/def2-TZVPPD (Rowan) | +21.6 | +1.4 | Higher because of Rowan's solvent model (below): the outlier |
+| ωB97M-V/def2-TZVPPD (Rowan) | +21.6 | +1.4 | Suspected solvent-treatment outlier (below) |
 
 **Exact-exchange ladder** (def2-SVP; TS spin shown as chlorogenic acid / dopamine):
 
@@ -41,15 +41,28 @@ All energies below are electronic, kcal/mol, single points on the r²SCAN-3c geo
 What the checks show:
 
 - **The low r²SCAN-3c barrier is mostly a density error.** Evaluating the *same* r²SCAN functional on a better-localized density (ROHF or ωB97M-V) raises the barrier from 6.4 to 12.4–14.7. In density-corrected-DFT terms, this reaction is density-sensitive. (r²SCAN on the UHF density gives 9.2, but UHF is badly spin-contaminated here, ⟨S²⟩ ≈ 2, and gives the wrong sign for the reaction energy, so it is not used.)
-- **The transition state really is a mixture of two electronic states.** One has the unpaired electron on chlorogenic acid, the other on dopamine. ωB97M-V finds both as separate stable solutions 0.3 kcal/mol apart in CPCM; in SMD water the order flips and they are 0.08 kcal/mol apart (53 : 47 at 37 °C), so at the DFT level the two are effectively tied. CASSCF puts them 0.31 eV apart with a 53 : 47 mixed ground state, and QD-NEVPT2 puts them 5.7 kcal/mol apart. So r²SCAN's shared spin at the TS is qualitatively right. Hybrids localize the spin on one ring, and that broken-symmetry picture misses the mixing energy, which tends to push their barriers too high. **Spin localization with more exact exchange is therefore not evidence of a better answer here.**
+- **The transition state shows evidence of mixing between two electronic configurations.** One has the unpaired electron on chlorogenic acid, the other on dopamine. ωB97M-V finds both as separate stable solutions 0.3 kcal/mol apart in CPCM; in SMD water the order flips and they are 0.08 kcal/mol apart (53 : 47 at 37 °C), so at the DFT level the two are effectively tied. CASSCF puts them 0.31 eV apart with a 53 : 47 mixed ground state, and QD-NEVPT2 puts them 5.7 kcal/mol apart. So r²SCAN's shared spin at the TS is qualitatively right. Hybrids localize the spin on one ring, and that broken-symmetry picture misses the mixing energy, which tends to push their barriers too high. **Spin localization with more exact exchange is therefore not evidence of a better answer here.**
 - **No hysteresis.** Sweeping exact exchange up and down, each step starting from the last one's orbitals, gives the same solution at every rung. The spin moves onto chlorogenic acid gradually between 25% and 50% exact exchange.
 - **The charge shared between the two molecules is real.** At contact, about 0.3 e (Mulliken) to 0.5 e (Hirshfeld) is shared; moving dopamine 2 or 5 Å away restores exactly −1.00 on chlorogenic acid. r²SCAN and ωB97M-V agree to 0.01 e, so this is not a delocalization artifact.
-- **Rowan and ORCA differ only in the solvent model, and Rowan's is the outlier.** In gas phase (def2-SVP) they agree to 0.01 kcal/mol (14.80 vs 14.81). In water the barrier rises by 6.0 on Rowan, but only by 0.9 with ORCA's CPCM and 0.2 with ORCA's SMD (barrier +15.0; [SMD check](data/hybrid_checks/smd/SMD_RESULTS.md)). Two continuum models with different radii, one with SMD's non-electrostatic terms, agree within 0.8 kcal/mol, so continuum solvation probably adds about ±1 kcal/mol, not ±5. Explicit water at the donor and acceptor oxygens is still untested.
+- **Solvent treatment is the leading suspect in the Rowan–ORCA discrepancy.** At def2-SVP the gas-phase barriers are 14.80 (Rowan) and 14.81 (ORCA); ORCA CPCM water gives 15.72 (+0.91 relative to gas) and SMD water 14.97 (+0.16). All four SMD SCFs converged and passed stability analysis. SMD's non-electrostatic terms change the barrier by only −0.05 kcal/mol relative to CPCM, so the SMD–CPCM difference is predominantly electrostatic ([SMD check](data/hybrid_checks/smd/SMD_RESULTS.md)). At def2-TZVPPD the aqueous Rowan–ORCA difference is approximately 6.0 kcal/mol (21.6 vs 15.6). This favors the ORCA-scale continuum result for the tested structures but does not establish which solvent implementation is physically correct: both continuum models can share errors, and matched cavity/radii, energy terms and electronic solutions still need auditing. Explicit hydration is untested.
 - **Other checks:** quartet states are 60–68 kcal/mol higher, and every TS starting guess tried (fresh, r²SCAN-3c reactant, TS and product orbitals) converged to one of the two solutions above.
 
 **For screening other polyphenols and quinones:** r²SCAN-3c is fine for geometries and frequencies, but its barriers for these radical hydrogen transfers can be 6–9 kcal/mol too low. A cheap safeguard is to rescore hits with r²SCAN on an ROHF density (one extra single-iteration job per structure) or with ωB97M-V single points. A pathway can be chemically legitimate but kinetically uncompetitive, so compare rates with competing semiquinone reactions before drawing conclusions.
 
-**Still open:** a larger CASSCF active space (adding the O–H bonding and antibonding orbitals), DLPNO-CCSD(T) on a carefully chosen reference, re-optimized hybrid geometries, explicit-water solvation, and other conformers. (SMD water: done, see above.)
+## Barrier adjudication and validation plan (December 31)
+
+The working estimate of about +15 kcal/mol is favored over the Rowan aqueous +21.6 result by the closely agreeing ORCA solvent treatments, alternative density calculations and the multireference diagnostic. The original +6.8 is likely too low, but localized hybrid solutions may also miss stabilization from electronic-state mixing. The range +10 to +16 is a provisional method-based synthesis for one pre-associated conformer, not a statistical interval or a guaranteed bound. The gas/water comparisons have different basis-set contexts; do not subtract the SVP gas result from the TZVPPD Rowan result as a matched solvent correction. The exact Rowan solvent discrepancy remains unresolved.
+
+Priorities (proposed, not completed):
+
+1. **Explicit hydration:** sample multiple arrangements of 2–4 waters near O22, O52 and charged groups, reoptimize representative reactant/TS/product pathways at matched water counts and reference states within cluster–continuum water, and test sensitivity as hydration increases. Determine whether local hydrogen bonds and solvent rearrangement change the barrier instead of assuming either continuum result is correct.
+2. **Larger active-space multireference benchmark:** include transferring O–H σ/σ* and donor/acceptor radical orbitals, track both electronic roots and natural occupations along the path, and include dynamic correlation (e.g. NEVPT2).
+3. **Conditional DLPNO-CCSD(T):** test appropriate open-shell references, PNO/basis convergence and single-reference diagnostics, and compare with multireference results before assigning benchmark status.
+4. **Hybrid geometry validation:** reoptimize minima and saddle, check the imaginary mode and both IRC branches; sample other bound conformers and compare matching solvent/reference settings. Separate geometry effects from fixed-geometry single-point corrections.
+
+The 37 °C free-energy estimate assumes the original thermal terms transfer to the higher-level energies. A 6 kcal/mol *free-energy* difference would imply about 17,000-fold different transition-state-theory rates at 310 K if other factors were identical; the reported Rowan–ORCA discrepancy is an electronic-energy difference, not a measured kinetic effect. Association, conformational populations, competing channels and protonation states must be considered before extrapolating to solution or biology.
+
+See the [project page assessment](https://inquilinekea.github.io/cga-dopamine-semiquinone-hat/#barrier-adjudication).
 
 ## Model
 
@@ -99,7 +112,7 @@ The original geometry-level numbers, relative to the reactant complex, kcal/mol.
 
 - **Temperature.** ORCA's default is 25 °C; brain temperature is about 37–38 °C. Recomputed at 310–311 K, the numbers move by at most 0.05 kcal/mol, so temperature is a negligible error source here.
 - **Functional.** Checked: see [Barrier re-check](#barrier-re-check-december-14). r²SCAN-3c's barrier is about 4–9 kcal/mol too low, mostly from density-driven delocalization error. The best estimate still spans about 6 kcal/mol, because hybrids and the minimal-active-space NEVPT2 bracket it from opposite sides.
-- **Solvent model.** Two CPCM implementations (ORCA and Rowan) differ by 5 kcal/mol on the barrier; ORCA's SMD agrees with ORCA's CPCM to 0.8 kcal/mol, so Rowan's value looks like the outlier.
+- **Solvent model.** The large-basis Rowan–ORCA water-model barrier differs by about 6 kcal/mol; ORCA's SMD and CPCM agree within 0.8 kcal/mol at SVP. Rowan looks like an outlier, but shared continuum-model errors and unmatched solvent settings cannot be excluded.
 - **Sign of ΔG.** +1.8 kcal/mol is small enough that a better method, explicit water or another conformer could flip it.
 - **Implicit solvent.** CPCM has no explicit hydrogen bonds to O22 or O52.
 - **One conformer, pre-associated complex.** The barrier is measured within the complex. It says nothing about encounter rates, concentrations or standard-state corrections.
