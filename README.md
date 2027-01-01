@@ -7,6 +7,7 @@ Computational data for one elementary reaction: 5-O-caffeoylquinic acid (chlorog
 **These are computational model results, not measurements.** Read the [caveats](#caveats) before using the numbers.
 
 - **Interactive 3D explorer** of the methods, basis sets, jobs and assumptions: [`index.html`](index.html), served by GitHub Pages.
+- **[3D Hessian and IRC explorer](https://inquilinekea.github.io/cga-dopamine-semiquinone-hat/irc-hessian/):** actual TS Hessian, frequency spectrum, mode displacement, local two-mode quadratic surface, and both saved reaction-path branches. The surface is a local approximation, not additional QM calculations.
 - **Interactive workflow page:** the H moving along the IRC, the TS vibration, the barrier re-check and the workflow stages: [`workflow/`](workflow/) ([live](https://inquilinekea.github.io/cga-dopamine-semiquinone-hat/workflow/)).
 - **Vitrify fixed-coordinate crosscheck and failed gas continuation (Dec 31):** [Report and exact archived scientific data](https://inquilinekea.github.io/cga-dopamine-semiquinone-hat/vitrify-crosscheck/). The fixed gas rise is about 15 kcal/mol; a separate gas search fails the intended endpoint connectivity check.
 - **Leukoaminochrome redox report:** [Interactive report and data](https://inquilinekea.github.io/cga-dopamine-semiquinone-hat/leukoaminochrome/).
